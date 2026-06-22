@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Neuro PhD Weekly Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#fce4ec;--pink2:#f48fb1;--pink3:#c2185b;
+  --lav:#ede7f6;--lav2:#b39ddb;--lav3:#512da8;
+  --mint:#e8f5e9;--mint2:#81c784;--mint3:#2e7d32;
+  --peach:#fff3e0;--peach2:#ffb74d;--peach3:#e65100;
+  --sky:#e3f2fd;--sky2:#64b5f6;--sky3:#1565c0;
+  --yel:#fffde7;--yel2:#fff176;--yel3:#f57f17;
+  --bg:#f5f0ff;--white:#fff;--text:#1a1a2e;--muted:#78757a;--border:#e0d7f7;
+}
+html,body{height:100%;font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text)}
+.app{display:flex;height:100vh;overflow:hidden}
+/* SPINE */
+.spine{width:36px;background:linear-gradient(180deg,#ce93d8,#f48fb1,#80cbc4);flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:3px 0 8px rgba(0,0,0,0.1)}
+.spine-text{writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Caveat',cursive;font-size:13px;font-weight:700;color:#fff;letter-spacing:3px;white-space:nowrap}
+/* TOC */
+.toc{width:210px;flex-shrink:0;background:var(--white);border-right:2px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.toc-head{padding:14px 12px 10px;background:var(--lav);border-bottom:2px solid var(--border);flex-shrink:0}
+.toc-logo{font-family:'Caveat',cursive;font-size:20px;font-weight:700;color:var(--lav3)}
+.toc-sub{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.toc-body{flex:1;overflow-y:auto;padding:8px 0}
+.toc-sl{padding:10px 12px 4px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+.toc-item{display:flex;align-items:center;gap:7px;padding:8px 12px;cursor:pointer;font-size:12.5px;color:var(--text);border-left:3px solid transparent;transition:all 0.15s}
+.toc-del-btn{opacity:0;background:none;border:none;color:#ccc;font-size:13px;cursor:pointer;padding:0 2px;flex-shrink:0;line-height:1;transition:opacity 0.15s;font-family:inherit}
+.toc-del-btn:hover{color:var(--pink3)}
+.toc-item:hover .toc-del-btn,
+.folder-hd:hover .toc-del-btn,
+.folder-page-item:hover .toc-del-btn{opacity:1}
+/* FOLDERS */
+.folder-block{margin-bottom:2px}
+.folder-hd{display:flex;align-items:center;gap:6px;padding:8px 12px;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)}
+.folder-label{cursor:text}
+.folder-label[contenteditable="true"]{outline:none;background:#fff;border-radius:4px;padding:0 3px;box-shadow:0 0 0 1.5px var(--lav2)}
+.folder-hd:hover{background:var(--lav)}
+.folder-arrow{font-size:10px;transition:transform 0.2s;margin-left:auto}
+.folder-block.closed .folder-arrow{transform:rotate(-90deg)}
+.folder-block.closed .folder-pages{display:none}
+.folder-pages{padding-left:8px}
+.folder-page-item{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 20px;cursor:pointer;font-size:12px;color:var(--text);border-left:3px solid transparent}
+.folder-page-item:hover{background:var(--sky);border-left-color:var(--sky2)}
+.folder-page-item.active{background:var(--sky);border-left-color:var(--sky3);font-weight:700;color:var(--sky3)}
+.folder-add-page-btn{margin:2px 12px 6px 20px;padding:4px 8px;font-size:11px;background:var(--sky);border:1.5px dashed var(--sky2);color:var(--sky3);border-radius:7px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700}
+.folder-add-page-btn:hover{background:var(--sky2);color:#fff}
+/* FREEFORM PAGE BOARD */
+.freeform-board{border:2px dashed #ddd;border-radius:14px;min-height:300px;position:relative;overflow:hidden;background:var(--bg);margin-bottom:16px}
+.freeform-board .art-board-hint{font-size:13px}
+/* ADD SECTION CONTROLS */
+.add-section-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.add-section-btn{padding:6px 12px;font-size:12px;font-weight:700;background:var(--white);border:1.5px dashed var(--lav2);color:var(--lav3);border-radius:9px;cursor:pointer;font-family:'Nunito',sans-serif}
+.add-section-btn:hover{background:var(--lav);border-style:solid}
+/* CUSTOM SECTION BLOCK (matches week-page sec styling) */
+.custom-sec{margin-bottom:14px;border-radius:12px;overflow:hidden;border:1.5px solid var(--border)}
+.custom-sec-hd{display:flex;align-items:center;gap:8px;padding:9px 14px;font-weight:800;font-size:14px;background:var(--lav);color:var(--lav3)}
+.custom-sec-hd[contenteditable="true"]{outline:none;cursor:text}
+.custom-sec-hd-icon{flex-shrink:0}
+.custom-sec-del{margin-left:auto;background:none;border:none;color:rgba(0,0,0,0.3);cursor:pointer;font-size:13px;opacity:0;transition:opacity 0.15s}
+.custom-sec:hover .custom-sec-del{opacity:1}
+.custom-sec-del:hover{color:var(--pink3)}
+.custom-sec-bd{padding:12px 14px;background:var(--white);border-top:1.5px solid var(--border)}
+.custom-heading{font-family:'Caveat',cursive;font-size:24px;font-weight:700;color:var(--lav3);outline:none;padding:6px 0}
+.custom-text-block{font-size:13px;outline:none;min-height:60px;line-height:1.8;color:var(--text)}
+.custom-text-block:empty::before{content:attr(data-ph);color:#bbb}
+.custom-bullets{list-style:none;display:flex;flex-direction:column;gap:4px}
+.custom-bullet-item{display:flex;align-items:flex-start;gap:7px}
+.custom-bullet-dot{color:var(--lav2);flex-shrink:0;margin-top:1px;font-size:14px}
+.custom-bullet-text{flex:1;outline:none;font-size:13px;line-height:1.6}
+.custom-bullet-del{opacity:0;background:none;border:none;color:#ccc;font-size:13px;cursor:pointer;flex-shrink:0}
+.custom-bullet-item:hover .custom-bullet-del{opacity:1}
+.custom-bullet-del:hover{color:var(--pink3)}
+.toc-item:hover{background:var(--lav);border-left-color:var(--lav2)}
+.toc-item.active{background:var(--lav);border-left-color:var(--lav3);font-weight:700;color:var(--lav3)}
+.toc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.toc-label{font-size:12px;outline:none;flex:1;border-radius:4px;padding:1px 3px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toc-label:empty::before{content:'Double-click to name';color:#ccc;font-style:italic;font-size:10px}
+.toc-label:focus{background:rgba(179,157,219,0.25);color:var(--lav3);cursor:text;white-space:normal}
+.toc-add-btn{margin:6px 10px;padding:7px;background:var(--lav);border:1.5px dashed var(--lav2);border-radius:10px;font-size:12px;color:var(--lav3);cursor:pointer;text-align:center;font-family:'Nunito',sans-serif;font-weight:700;display:block;width:calc(100% - 20px)}
+.toc-add-btn:hover{background:var(--lav2);color:#fff}
+/* SAVE BAR */
+.save-bar{padding:8px 10px;border-top:2px solid var(--border);background:var(--white);flex-shrink:0;display:flex;flex-direction:column;gap:5px}
+.save-btn{padding:7px 8px;border-radius:9px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;border:none;width:100%}
+.btn-save{background:var(--mint);color:var(--mint3)}
+.btn-save:hover{background:var(--mint2);color:#fff}
+.btn-export{background:var(--lav3);color:#fff}
+.btn-export:hover{background:var(--lav2)}
+.btn-backup-all{background:#fff8e1;color:#f57f17;border:1.5px solid #ffe082}
+.btn-backup-all:hover{background:#f57f17;color:#fff}
+.btn-drive{background:#e8f0fe;color:#1a73e8;border:1.5px solid #aecbfa}
+.btn-drive:hover{background:#1a73e8;color:#fff}
+.btn-drive-load{background:#fce8e6;color:#d93025;border:1.5px solid #f5c6c2}
+.btn-drive-load:hover{background:#d93025;color:#fff}
+.drive-status{font-size:10px;color:var(--muted);text-align:center;display:flex;align-items:center;justify-content:center;gap:4px;min-height:16px}
+.drive-status #drive-signin-btn{font-size:10px;padding:1px 6px;background:var(--lav);border:1px solid var(--lav2);color:var(--lav3);border-radius:5px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700}
+.save-status{font-size:10px;color:var(--muted);text-align:center;min-height:14px}
+/* DEFAULT IMG BAR */
+.default-img-bar{padding:6px 10px;background:var(--peach);border-top:1.5px solid var(--peach2);flex-shrink:0;display:flex;align-items:center;gap:6px}
+.default-img-label{flex:1;font-size:10px;color:var(--peach3);font-weight:700}
+.set-default-btn{font-size:10px;padding:2px 7px;background:var(--peach2);border:none;border-radius:6px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;color:#fff;white-space:nowrap}
+.set-default-btn:hover{background:var(--peach3)}
+/* ART POPOUT BUTTON (replaces permanent sidebar) */
+.art-toggle-btn{position:fixed;bottom:20px;right:20px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--pink2),var(--lav2));color:#fff;border:none;cursor:pointer;font-size:22px;box-shadow:0 4px 16px rgba(0,0,0,0.18);z-index:500;display:flex;align-items:center;justify-content:center}
+.art-toggle-btn:hover{transform:scale(1.06)}
+.art-popout{position:fixed;bottom:84px;right:20px;width:260px;background:#fffbfe;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.22);z-index:501;display:none;flex-direction:column;overflow:hidden;border:2px solid var(--border)}
+.art-popout.open{display:flex}
+.art-popout-head{padding:10px 12px;background:var(--pink);display:flex;align-items:center;justify-content:space-between;font-family:'Caveat',cursive;font-size:17px;font-weight:700;color:var(--pink3)}
+.art-popout-close{background:none;border:none;font-size:16px;cursor:pointer;color:var(--pink3);line-height:1}
+.art-popout-body{padding:10px 12px;max-height:70vh;overflow-y:auto}
+.draw-mini-zone{background:var(--white);border:2px dashed #ddd;border-radius:10px;overflow:hidden}
+.draw-mini-zone canvas{display:block;width:100%;height:120px;cursor:crosshair}
+.art-controls{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.art-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+.art-row{display:flex;flex-wrap:wrap;gap:4px}
+.a-btn{padding:4px 8px;font-size:11px;border:1.5px solid #e0d7f7;border-radius:7px;background:var(--white);cursor:pointer;font-family:'Nunito',sans-serif;font-weight:600;color:var(--text);line-height:1.3}
+.a-btn:hover,.a-btn.on{background:var(--pink2);color:#fff;border-color:var(--pink3)}
+.swatch{width:19px;height:19px;border-radius:50%;border:2px solid white;cursor:pointer;box-shadow:0 0 0 1px #ddd;flex-shrink:0}
+.swatch.on{box-shadow:0 0 0 2.5px var(--lav3)}
+.sz-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid #e0d7f7;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sz-btn.on{background:var(--lav2);border-color:var(--lav3)}
+.drop-btn{padding:7px;font-size:12px;font-weight:700;background:var(--lav);border:1.5px solid var(--lav2);color:var(--lav3);border-radius:9px;cursor:pointer;font-family:'Nunito',sans-serif;width:100%}
+.drop-btn:hover{background:var(--lav3);color:#fff}
+.upload-art-label{display:block;padding:5px;font-size:11px;font-weight:700;background:var(--peach);border:1.5px solid var(--peach2);color:var(--peach3);border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;text-align:center}
+.upload-art-label:hover{background:var(--peach2);color:#fff}
+/* STICKER PICKER */
+.sticker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-height:140px;overflow-y:auto;padding:4px;background:var(--white);border-radius:8px;border:1px solid var(--border)}
+.sticker-opt{font-size:18px;text-align:center;padding:4px 0;border-radius:6px;cursor:pointer;background:none;border:none}
+.sticker-opt:hover{background:var(--pink)}
+.sticker-opt img{width:20px;height:20px;object-fit:contain;border-radius:3px}
+.custom-sticker-upload{font-size:10px;padding:4px;background:var(--lav);border:1.5px dashed var(--lav2);color:var(--lav3);border-radius:7px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;text-align:center;display:block;margin-top:6px}
+.custom-sticker-upload:hover{background:var(--lav2);color:#fff}
+/* MAIN */
+.main-area{flex:1;overflow-y:auto;background:var(--white)}
+.page{display:none;padding:24px 30px 60px;min-height:100%}
+.page.show{display:block}
+/* COVER */
+.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;text-align:center;padding:40px 20px;background:linear-gradient(155deg,var(--lav) 0%,var(--pink) 55%,var(--sky) 100%);border-radius:0 0 20px 20px}
+.cover-brain{font-size:80px;margin-bottom:12px}
+.cover-title{font-family:'Caveat',cursive;font-size:48px;font-weight:700;color:var(--lav3);line-height:1}
+.cover-sub{font-family:'Caveat',cursive;font-size:22px;color:var(--pink3);margin:6px 0 28px}
+.cover-form{background:var(--white);border-radius:16px;padding:20px 24px;max-width:320px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,0.08)}
+.cfield{margin-bottom:12px;text-align:left}
+.cfield label{display:block;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px}
+.cfield div[contenteditable]{font-size:14px;outline:none;border-bottom:1.5px dashed var(--lav2);padding-bottom:3px;min-height:22px}
+.cfield div[contenteditable]:empty::before{content:attr(data-ph);color:#ccc}
+.open-btn{margin-top:20px;padding:12px 36px;background:var(--lav3);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif}
+.open-btn:hover{background:var(--lav2)}
+/* PAGE */
+.pg-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;padding-bottom:12px;border-bottom:2.5px solid var(--lav)}
+.pg-title{font-family:'Caveat',cursive;font-size:30px;font-weight:700;color:var(--lav3);outline:none;min-height:36px}
+.pg-title:empty::before{content:"Week title...";color:#bbb}
+.pg-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pg-chip{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.backup-btn{font-size:9px;padding:3px 7px;background:var(--white);border:1.5px solid var(--lav2);color:var(--lav3);border-radius:7px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;white-space:nowrap}
+.backup-btn:hover{background:var(--lav3);color:#fff}
+.chip-lav{background:var(--lav);color:var(--lav3)}
+.chip-pink{background:var(--pink);color:var(--pink3)}
+.chip-mint{background:var(--mint);color:var(--mint3)}
+.chip-sky{background:var(--sky);color:var(--sky3)}
+.stripe{height:5px;border-radius:3px;margin:10px 0 18px;background:repeating-linear-gradient(90deg,var(--pink2) 0,var(--pink2) 18px,var(--lav2) 18px,var(--lav2) 36px,var(--sky2) 36px,var(--sky2) 54px,var(--mint2) 54px,var(--mint2) 72px)}
+.week-date-input{border:none;background:transparent;font-family:'Caveat',cursive;font-size:18px;color:var(--lav3);font-weight:700;outline:none;cursor:pointer}
+/* ART BOARD */
+.art-board{border:2px dashed #ddd;border-radius:14px;height:200px;margin-bottom:16px;position:relative;overflow:hidden;background:var(--bg);transition:border-color 0.2s}
+.art-board:hover{border-color:var(--pink2)}
+.art-board-hint{font-size:12px;color:#bbb;text-align:center;pointer-events:none;padding:10px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.art-board-toolbar{position:absolute;top:6px;right:8px;display:flex;gap:4px;z-index:20}
+.board-tbtn{font-size:10px;padding:2px 8px;background:rgba(255,255,255,0.92);border:1px solid #ddd;border-radius:6px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;white-space:nowrap}
+.board-tbtn:hover{background:var(--lav);color:var(--lav3)}
+.board-item{position:absolute;cursor:move;user-select:none;touch-action:none}
+.board-item img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px;pointer-events:none}
+.board-item.selected{outline:2px solid var(--lav3)}
+.board-item .resize-handle{position:absolute;bottom:-5px;right:-5px;width:14px;height:14px;background:var(--lav3);border-radius:50%;cursor:se-resize;z-index:10;opacity:0;transition:opacity 0.15s}
+.board-item .delete-handle{position:absolute;top:-8px;right:-8px;width:16px;height:16px;background:var(--pink3);border-radius:50%;font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;line-height:1;opacity:0;transition:opacity 0.15s}
+.board-item:hover .resize-handle,.board-item:hover .delete-handle,
+.board-item.selected .resize-handle,.board-item.selected .delete-handle{opacity:1}
+.board-text{width:100%;height:100%;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;color:var(--text);background:rgba(255,255,255,0.0);overflow:auto;padding:6px;cursor:text;line-height:1.4}
+.board-text:focus{background:rgba(255,255,255,0.75);border-radius:6px;box-shadow:0 0 0 2px var(--lav2)}
+.board-text.font-handwriting{font-family:'Caveat',cursive;font-size:20px;font-weight:700;color:var(--lav3)}
+.board-text.font-heading{font-family:'Nunito',sans-serif;font-size:18px;font-weight:800;color:var(--text)}
+.board-item-text .resize-handle{background:var(--sky3)}
+.text-drag-grip{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:8px;color:#ccc;cursor:move;letter-spacing:1px;line-height:1;padding:2px 8px;opacity:0;transition:opacity 0.15s;z-index:5}
+.board-item-text:hover .text-drag-grip,.board-item-text.selected .text-drag-grip{opacity:1}
+.board-item-text .board-text{padding-top:12px}
+.text-style-mini{position:absolute;top:-26px;left:0;display:flex;gap:2px;background:#fff;border-radius:6px;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,0.15);opacity:0;pointer-events:none;transition:opacity 0.15s;z-index:20}
+.board-item-text.selected .text-style-mini,.board-item-text:focus-within .text-style-mini{opacity:1;pointer-events:auto}
+.text-style-mini button{font-size:10px;padding:2px 6px;border:none;background:var(--bg);border-radius:4px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700}
+.text-style-mini button:hover,.text-style-mini button.active{background:var(--lav2);color:#fff}
+/* SECTIONS */
+.sec{margin-bottom:14px;border-radius:12px;overflow:hidden;border:1.5px solid var(--border)}
+.sec-hd{display:flex;align-items:center;gap:8px;padding:9px 14px;font-weight:800;font-size:13.5px;cursor:pointer;user-select:none}
+.sec-hd:hover{filter:brightness(0.97)}
+.sec-arrow{margin-left:auto;font-size:11px;transition:transform 0.2s}
+.sec.closed .sec-arrow{transform:rotate(-90deg)}
+.sec-bd{padding:12px 14px;background:var(--white);border-top:1.5px solid var(--border)}
+.sec.closed .sec-bd{display:none}
+.sec-dates .sec-hd{background:#fce4ec;color:#c62828}
+.sec-edu .sec-hd{background:var(--lav);color:var(--lav3)}
+.sec-tasks .sec-hd{background:var(--peach);color:var(--peach3)}
+.sec-wetlab .sec-hd{background:var(--mint);color:var(--mint3)}
+.sec-waiting .sec-hd{background:var(--sky);color:var(--sky3)}
+.sec-done .sec-hd{background:var(--yel);color:var(--yel3)}
+.sec-super .sec-hd{background:var(--pink);color:var(--pink3)}
+.sec-notes .sec-hd{background:#f3e5f5;color:#6a1b9a}
+/* TASKS */
+.tl{list-style:none;display:flex;flex-direction:column;gap:3px}
+.ti{display:flex;align-items:flex-start;gap:7px;padding:3px 0}
+.tc{width:15px;height:15px;border-radius:4px;border:1.5px solid #ccc;flex-shrink:0;margin-top:2px;cursor:pointer;appearance:none;background:var(--white)}
+.tc:checked{background:var(--lav2);border-color:var(--lav3)}
+.tc:checked~.tt{text-decoration:line-through;color:var(--muted)}
+.tt{font-size:13px;flex:1;outline:none;min-height:18px;line-height:1.5;border-bottom:1px dashed transparent}
+.tt:focus{border-bottom-color:var(--lav2)}
+.tt:empty::before{content:"Task...";color:#ddd;pointer-events:none}
+.task-del{opacity:0;background:none;border:none;color:#ccc;font-size:13px;cursor:pointer;padding:0 2px;flex-shrink:0;line-height:1;transition:opacity 0.15s;font-family:inherit;margin-top:2px}
+.task-del:hover{color:var(--pink3)}
+.ti:hover .task-del,.ti:focus-within .task-del{opacity:1}
+.add-t{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 9px;font-size:12px;color:var(--lav3);background:var(--lav);border:none;border-radius:7px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700}
+.add-t:hover{background:var(--lav2);color:#fff}
+/* DATES */
+.dl{display:flex;flex-direction:column;gap:5px}
+.di{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--lav);border-radius:8px;cursor:grab}
+.di.dragging{opacity:0.4}
+.di.drag-over{outline:2px dashed var(--lav3)}
+.drag-handle{color:#b8a9d9;font-size:13px;cursor:grab;flex-shrink:0;user-select:none}
+.date-input{border:1.5px solid var(--lav2);border-radius:8px;padding:2px 6px;font-size:11px;font-weight:700;color:var(--lav3);background:#fff;flex-shrink:0;font-family:'Nunito',sans-serif;cursor:pointer}
+.dt{flex:1;outline:none;font-size:13px}
+.dt:empty::before{content:"Event name";color:#bbb}
+.countdown-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;white-space:nowrap;flex-shrink:0}
+.countdown-soon{background:#ffebee;color:#c62828}
+.countdown-mid{background:var(--peach);color:var(--peach3)}
+.countdown-far{background:var(--mint);color:var(--mint3)}
+.countdown-past{background:#eee;color:#999}
+.del-btn{color:#ccc;cursor:pointer;font-size:14px;flex-shrink:0;background:none;border:none;font-family:inherit}
+.del-btn:hover{color:var(--pink3)}
+/* PAPERS */
+.paper-card{background:var(--lav);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.paper-t{font-size:13px;font-weight:700;color:var(--lav3);outline:none;min-height:18px}
+.paper-t:empty::before{content:"Paper title...";color:#bbb}
+.paper-link{font-size:11px;color:var(--muted);outline:none;margin-top:3px;min-height:14px}
+.paper-link:empty::before{content:"DOI / URL...";color:#ddd}
+.paper-n{font-size:12px;outline:none;min-height:28px;margin-top:6px;line-height:1.5}
+.paper-n:empty::before{content:"Key takeaways...";color:#bbb}
+.add-paper-btn{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 9px;font-size:12px;color:var(--lav3);background:var(--lav);border:1.5px dashed var(--lav2);border-radius:7px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700}
+.add-paper-btn:hover{background:var(--lav2);color:#fff}
+/* DAY GRID */
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day-col{background:var(--yel);border-radius:8px;padding:7px 5px;min-height:100px}
+.day-name{font-size:9px;font-weight:800;color:var(--yel3);text-transform:uppercase;margin-bottom:5px;text-align:center}
+.dt-item{font-size:10px;color:var(--text);padding:3px 4px;background:var(--white);border-radius:4px;outline:none;min-height:18px;line-height:1.5;border:none;width:100%;display:flex;align-items:flex-start;gap:3px;margin-bottom:3px;position:relative}
+.dt-item-text{flex:1;outline:none;min-height:16px}
+.dt-item-del{opacity:0;background:none;border:none;color:#ccc;font-size:10px;cursor:pointer;padding:0;line-height:1;flex-shrink:0;margin-top:2px}
+.dt-item:hover .dt-item-del{opacity:1}
+.dt-item-del:hover{color:var(--pink3)}
+.dt-item:empty::before{content:"+ add";color:#ccc;font-size:9px}
+.add-dt{font-size:10px;color:var(--yel3);background:none;border:none;cursor:pointer;padding:2px 0;font-family:'Nunito',sans-serif;font-weight:700}
+/* TABS */
+.tab-bar{display:flex;gap:3px;margin-bottom:10px}
+.tab{padding:4px 12px;border-radius:8px 8px 0 0;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);border-bottom:none;background:var(--bg);color:var(--muted)}
+.tab.on{background:var(--yel);color:var(--yel3);border-color:var(--yel2)}
+.tab-panel{display:none}.tab-panel.on{display:block}
+/* SUPERVISOR */
+.super-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sup-card{background:var(--pink);border-radius:10px;padding:12px}
+.sup-name{font-family:'Caveat',cursive;font-size:17px;font-weight:700;color:var(--pink3);outline:none;margin-bottom:6px;min-height:22px}
+.sup-name:empty::before{content:"Supervisor name";color:#f9a0b8}
+.sup-notes{font-size:12px;min-height:70px;outline:none;width:100%;color:var(--text);line-height:1.7}
+.sup-notes:empty::before{content:"Meeting notes...";color:#f9a0b8}
+.order-box{margin-top:12px;padding-top:10px;border-top:1.5px dashed var(--border)}
+.order-title{font-size:12px;font-weight:700;color:var(--peach3);margin-bottom:5px}
+.topic-input{font-size:14px;outline:none;border-bottom:1.5px dashed var(--lav2);padding-bottom:3px;min-height:20px;font-weight:700;color:var(--lav3)}
+.topic-input:empty::before{content:"e.g. Lipidomics / lipid biology";color:#bbb}
+.link-row{display:flex;align-items:center;gap:6px;margin-top:6px}
+.link-input{font-size:12px;outline:none;color:var(--sky3);flex:1;border:none;border-bottom:1px dashed var(--sky2);padding:2px 0;min-height:16px;background:transparent;font-family:'Nunito',sans-serif}
+.link-input::placeholder{color:#bbb}
+.link-open-btn{padding:2px 8px;font-size:11px;font-weight:700;background:var(--sky);border:1.5px solid var(--sky2);color:var(--sky3);border-radius:6px;cursor:pointer;font-family:'Nunito',sans-serif;white-space:nowrap;text-decoration:none;flex-shrink:0}
+.link-open-btn:hover{background:var(--sky2);color:#fff}
+.free-notes{font-size:13px;min-height:80px;outline:none;line-height:1.9;color:var(--text);width:100%}
+.free-notes:empty::before{content:"Free notes, ideas, reminders...";color:#bbb}
+.notes-toolbar{display:flex;gap:6px;margin-bottom:8px}
+.notes-tb-btn{padding:3px 9px;font-size:11px;font-weight:700;background:var(--lav);border:1.5px solid var(--lav2);color:var(--lav3);border-radius:7px;cursor:pointer;font-family:'Nunito',sans-serif}
+.notes-tb-btn:hover{background:var(--lav2);color:#fff}
+.hl-swatches{display:inline-flex;gap:4px;align-items:center;margin-left:4px;padding-left:8px;border-left:1.5px solid var(--border)}
+.hl-swatch{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.1);cursor:pointer;padding:0;flex-shrink:0}
+.hl-swatch:hover{transform:scale(1.15)}
+.hl-swatch.hl-clear{background:#fff;color:#bbb;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px dashed #ccc}
+/* GLOBAL FLOATING HIGHLIGHT POPUP */
+.float-hl-popup{position:fixed;display:none;gap:5px;align-items:center;background:#fff;border-radius:10px;padding:6px 7px;box-shadow:0 4px 18px rgba(0,0,0,0.22);z-index:2000;border:1.5px solid var(--border)}
+.float-hl-popup.show{display:flex}
+.float-hl-popup .hl-swatch{width:18px;height:18px}
+.free-notes .note-checkbox{margin-right:6px;cursor:pointer}
+.emoji-deco{text-align:center;font-size:16px;letter-spacing:5px;margin:10px 0;opacity:0.45}
+.flex-row{display:flex;align-items:center;gap:8px}
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:#1a1a2e;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;font-family:'Nunito',sans-serif;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:9999}
+.toast.show{opacity:1}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--lav2);border-radius:4px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="spine"><span class="spine-text">🧠 Neuro PhD Weekly Planner</span></div>
+
+<!-- TOC -->
+<div class="toc">
+  <div class="toc-head">
+    <div class="toc-logo">🧪 Lab Notebook</div>
+    <div class="toc-sub">PhD Weekly Planner</div>
+  </div>
+  <div class="toc-body">
+    <div class="toc-sl">Navigation</div>
+    <div class="toc-item active" id="toc-cover" onclick="showPage('cover')">
+      <span class="toc-dot" style="background:#b39ddb"></span>📖 Cover Page
+    </div>
+    <div class="toc-item" id="toc-instructions" onclick="showPage('instructions')">
+      <span class="toc-dot" style="background:#80cbc4"></span>📋 How To Use
+    </div>
+    <div class="toc-sl" style="margin-top:6px">Weekly Entries</div>
+    <div id="toc-weeks"></div>
+    <button class="toc-add-btn" onclick="addWeek()">＋ New Week</button>
+
+    <div class="toc-sl" style="margin-top:10px">Custom Folders</div>
+    <div id="toc-folders"></div>
+    <button class="toc-add-btn" onclick="addFolder()">＋ New Folder</button>
+  </div>
+  <div class="save-bar">
+    <button class="save-btn btn-save" onclick="manualSave()">💾 Save Now</button>
+    <button class="save-btn btn-export" onclick="exportPlanner()">⬇️ Download File</button>
+    <button class="save-btn btn-backup-all" onclick="exportAllWeeksAI()">🤖 AI Backup — All Weeks</button>
+    <div style="border-top:1.5px dashed var(--border);margin:4px 0"></div>
+    <button class="save-btn btn-drive" id="btn-drive-save" onclick="driveSave()">☁️ Save to Drive</button>
+    <button class="save-btn btn-drive-load" id="btn-drive-load" onclick="driveLoad()">📂 Load from Drive</button>
+    <div class="drive-status" id="drive-status">
+      <span id="drive-status-text">Not connected</span>
+      <button id="drive-signin-btn" onclick="driveSignIn()" style="display:none">Sign in</button>
+    </div>
+    <div id="client-id-row" style="display:flex;gap:4px;margin-top:4px">
+      <input id="client-id-input" type="text" placeholder="Paste Client ID here" style="font-size:9px;flex:1;border:1.5px solid var(--border);border-radius:6px;padding:3px 5px;font-family:'Nunito',sans-serif;min-width:0">
+      <button onclick="saveClientId()" style="font-size:10px;padding:3px 6px;background:var(--lav);border:1.5px solid var(--lav2);color:var(--lav3);border-radius:6px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;white-space:nowrap">Set</button>
+    </div>
+    <div class="save-status" id="save-status">Not saved yet</div>
+  </div>
+  <div class="default-img-bar">
+    <div class="default-img-label" id="default-img-name">🖼️ No default image set</div>
+    <label class="set-default-btn">Set<input type="file" accept="image/*" style="display:none" onchange="setDefaultImage(event)"></label>
+    <button class="set-default-btn" style="background:#ccc;color:#555" onclick="clearDefaultImage()">✕</button>
+  </div>
+</div>
+
+<!-- ART POPOUT -->
+<button class="art-toggle-btn" onclick="toggleArtPopout()" title="Open Art Zone">🎨</button>
+<div class="art-popout" id="art-popout">
+  <div class="art-popout-head">
+    <span>🎨 Art Zone</span>
+    <button class="art-popout-close" onclick="toggleArtPopout()">✕</button>
+  </div>
+  <div class="art-popout-body">
+    <div class="draw-mini-zone">
+      <canvas id="art-canvas" width="220" height="140"></canvas>
+    </div>
+    <div class="art-controls">
+      <div class="art-lbl">Tools</div>
+      <div class="art-row">
+        <button class="a-btn on" id="btn-pen" onclick="setTool('pen')">✏️ Pen</button>
+        <button class="a-btn" id="btn-highlighter" onclick="setTool('highlighter')">🖍️ Highlight</button>
+        <button class="a-btn" id="btn-eraser" onclick="setTool('eraser')">🧹 Erase</button>
+        <button class="a-btn" onclick="clearCanvas()">🗑️ Clear</button>
+      </div>
+      <label class="upload-art-label">📁 Upload Image to Canvas<input type="file" id="art-upload" accept="image/*" style="display:none" onchange="uploadToCanvas(event)"></label>
+      <div class="art-lbl">Color</div>
+      <div class="art-row" id="swatches"></div>
+      <div class="art-lbl">Size</div>
+      <div class="art-row" id="sizes"></div>
+
+      <div class="art-lbl">Stickers — click to stamp</div>
+      <div class="sticker-grid" id="sticker-grid"></div>
+      <label class="custom-sticker-upload">＋ Upload Custom Sticker<input type="file" id="custom-sticker-upload" accept="image/*" style="display:none" onchange="addCustomSticker(event)"></label>
+
+      <button class="drop-btn" onclick="dropToPage()" style="margin-top:4px">⬇️ Drop to Page</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-area" id="main-area">
+  <div class="page show" id="page-cover">
+    <div class="cover">
+      <div class="cover-brain">🧠</div>
+      <div class="cover-title">Weekly Lab Planner</div>
+      <div class="cover-sub">Neuroscience PhD Edition ✨</div>
+      <div class="cover-form">
+        <div class="cfield"><label>Your Name</label><div contenteditable="true" data-ph="Dr. Future..."></div></div>
+        <div class="cfield"><label>Lab / Institution</label><div contenteditable="true" data-ph="Neuro Lab, University..."></div></div>
+        <div class="cfield"><label>PhD Year</label><div contenteditable="true" data-ph="Year 2..."></div></div>
+        <div class="cfield"><label>Supervisors</label><div contenteditable="true" data-ph="Giles, Brian..."></div></div>
+        <div class="cfield"><label>Research Focus</label><div contenteditable="true" data-ph="Neuroinflammation, lipidomics..."></div></div>
+      </div>
+      <button class="open-btn" onclick="openPlanner()">Open Planner →</button>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS PAGE -->
+  <div class="page" id="page-instructions">
+    <div style="max-width:700px;margin:0 auto">
+      <div style="font-family:'Caveat',cursive;font-size:36px;font-weight:700;color:var(--lav3);margin-bottom:4px">📋 How To Use This Planner</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:20px">Your complete guide to never losing your notes 🧠</div>
+      <div class="stripe"></div>
+
+      <!-- DAILY USE -->
+      <div class="sec sec-edu" style="margin-bottom:14px">
+        <div class="sec-hd" onclick="toggleSec(this)">📅 Daily Use <span class="sec-arrow">▾</span></div>
+        <div class="sec-bd">
+          <p style="font-size:13px;line-height:1.8;margin-bottom:8px">Click any text in the planner to edit it directly. Checkboxes tick off tasks and automatically remove them from next week's list. Use <b>＋ New Week</b> at the end of each week — unticked tasks carry forward automatically.</p>
+          <div style="background:var(--lav);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.8">
+            <b>Every day:</b> tick off completed tasks, log what you did in the Completed Tasks grid<br>
+            <b>End of week:</b> hit 💾 Save Now, then hit ☁️ Save to Drive (if online), then ＋ New Week
+          </div>
+          <div style="background:var(--peach);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.8;margin-top:8px">
+            <b>🗑️ Deleting a week:</b> hover over any week in the sidebar and click the ✕ that appears — you'll be asked to confirm first.
+          </div>
+          <div style="background:#e8f0fe;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.8;margin-top:8px">
+            <b>🔄 "Last Week" tab:</b> in Completed Tasks, the Last Week tab reads <i>live</i> from the previous week's "This Week" log — edit that earlier week any time and the next week's "Last Week" view updates automatically.
+          </div>
+        </div>
+      </div>
+
+      <!-- IMPORTANT DATES -->
+      <div class="sec sec-dates" style="margin-bottom:14px">
+        <div class="sec-hd" onclick="toggleSec(this)">📅 Important Dates & Countdowns <span class="sec-arrow">▾</span></div>
+        <div class="sec-bd">
+          <div style="font-size:12px;line-height:1.9">
+            <b>Add a date:</b> click ＋ Add Date, then pick a real date with the date picker<br>
+            <b>Reorder:</b> grab the ⠿ handle on the left and drag up/down<br>
+            <b>Countdown:</b> a colour badge shows automatically — red (≤7 days), orange (≤30 days), green (further away), grey (past)<br>
+            <b>Delete:</b> click the ✕ on the right of any date row
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOM FOLDERS -->
+      <div class="sec sec-edu" style="margin-bottom:14px">
+        <div class="sec-hd" onclick="toggleSec(this)">📁 Custom Folders <span class="sec-arrow">▾</span></div>
+        <div class="sec-bd">
+          <div style="font-size:12px;line-height:1.9">
+            Use Custom Folders for anything that isn't a weekly entry — a thesis chapter, a project, a conference, reference notes, anything you like.<br><br>
+            <b>Create a folder:</b> click ＋ New Folder in the sidebar — it's ready to rename immediately<br>
+            <b>Rename:</b> double-click the folder name any time<br>
+            <b>Expand/collapse:</b> click the folder header<br>
+            <b>Add a page:</b> click ＋ Add Page inside the folder — each page gets its own freeform board<br>
+            <b>On a folder page:</b> click 📝 Add Text or 📁 Add Image to place items freely (drag to move, corner to resize)<br>
+            <b>Add structured sections:</b> use the buttons under the board — 📌 Heading, ☑️ Checklist, • Bullet List, or 📝 Text Block — to build the page like a normal document<br>
+            <b>Delete:</b> ✕ next to a folder removes it and everything inside; ✕ next to a page removes just that page
+          </div>
+        </div>
+      </div>
+
+      <!-- SAVING -->
+      <div class="sec sec-tasks" style="margin-bottom:14px">
+        <div class="sec-hd" onclick="toggleSec(this)">💾 Saving Your Notes <span class="sec-arrow">▾</span></div>
+        <div class="sec-bd">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div style="background:var(--mint);border-radius:8px;padding:10px;font-size:12px">
+              <div style="font-weight:800;margin-bottom:4px">💾 Save Now</div>
+              Saves to your browser. Works offline. Use this daily. Notes survive closing the tab.
+            </div>
+            <div style="background:#e8f0fe;border-radius:8px;padding:10px;font-size:12px">
+              <div style="font-weight:800;margin-bottom:4px">☁️ Save to Drive</div>
+              Saves to Google Drive. Needs internet. Use weekly. Works from any computer.
+            </div>
+            <div style="background:var(--lav);border-radius:8px;padding:10px;font-size:12px">
+              <div style="font-weight:800;margin-bottom:4px">⬇️ Download File</div>
+              Saves a complete HTML file. The ultimate backup. Save to OneDrive weekly.
+            </div>
+            <div style="background:#fff8e1;border-radius:8px;padding:10px;font-size:12px">
+              <div style="font-weight:800;margin-bottom:4px">🤖 AI Backup</div>
+              Tiny text file Claude can read to rebuild your planner if everything else is lost.
+            </div>
+          </div>
+          <div style="font-size:12px;line-height:1.9;margin-bottom:10px">
+            <b>📸 Snapshot</b> (top of each week page) — opens a clean, print-ready version of that week. In the print dialog, set the Printer/Destination to <b>"Save as PDF"</b>, then Save. Great for a permanent, readable archive of one week.<br><br>
+            <b>🤖 AI Backup</b> (top of each week page) — downloads a small structured text file of just that week.<br><br>
+            <b>🤖 AI Backup — All Weeks</b> (sidebar) — downloads every week in one file, oldest to newest. This is your strongest safety net: if you ever lose everything, upload this file to Claude and ask for the planner to be repopulated from it.
+          </div>
+          <div style="background:var(--peach);border-radius:8px;padding:10px;font-size:12px;line-height:1.7">
+            ⚠️ <b>Important:</b> 💾 Save Now only works in the same browser on the same computer. If you clear your browser cache or switch computers, use ☁️ Load from Drive to restore everything. Before any big update from Claude, run 🤖 AI Backup — All Weeks first, just in case.
+          </div>
+        </div>
+      </div>
+
+      <!-- GITHUB -->
+      <div class="sec sec-wetlab" style="margin-bottom:14px">
+        <div class="sec-hd" onclick="toggleSec(this)">🐙 GitHub Pages <span class="sec-arrow">▾</span></div>
+        <div class="sec-bd">
+          <p style="font-size:13px;line-height:1.8;margin-bottom:8px">Your planner lives at:</p>
+          <div style="background:var(--mint);border-radius:8px;padding:10px 14px;font-family:monospace;font-size:13px;margin-bottom:10px;word-break:break-all">
+            https://lucybedwell76-byte.github.io/Lab-notebook/neuro_weekly_planner%20(14).html
+          </div>
+          <p style="font-size:13px;line-height:1.8;margin-bottom:8px">To update it after making changes:</p>
+          <div style="background:var(--mint);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.9">
+            1. Hit ⬇️ Download File in the planner<br>
+            2. Go to <b>github.com/lucybedwell76-byte/Lab-notebook</b><br>
+            3. Click your file → click the pencil ✏️ edit icon → then drag the new file in<br>
+            4. Click <b>Commit changes</b> — live in ~1 minute
+          </div>
+        </div>
+      </div>
+
+      <!-- GOOGLE DRIVE -->
+      <div class="sec sec-waiting" style="margin-bottom:14px">
+        <div class="sec-hd" onclick="toggleSec(this)">☁️ Google Drive Setup <span class="sec-arrow">▾</span></div>
+        <div class="sec-bd">
+          <div style="font-size:12px;line-height:1.9">
+            <b>One-time setup (already done!):</b><br>
+            ✅ Created Google Cloud project "Lab Notebook"<br>
+            ✅ Enabled Google Drive API<br>
+            ✅ Created OAuth 2.0 Web Client<br>
+            ✅ Added GitHub Pages URL to authorised origins<br><br>
+            <b>To connect on a new computer:</b><br>
+            1. Open planner via your GitHub Pages URL<br>
+            2. Paste your Client ID into the box at the bottom of the left sidebar<br>
+            3. Click Set → Sign in → ☁️ Save to Drive<br><br>
+            <b>To switch Google accounts:</b> open browser console (F12), type:<br>
+            <span style="font-family:monospace;background:var(--bg);padding:2px 6px;border-radius:4px">google.accounts.oauth2.revoke(gapi.client.getToken().access_token, ()=>{})</span><br>
+            Then refresh and sign in with the new account.
+          </div>
+        </div>
+      </div>
+
+      <!-- ART ZONE -->
+      <div class="sec sec-done" style="margin-bottom:14px">
+        <div class="sec-hd" onclick="toggleSec(this)">🎨 Art Zone <span class="sec-arrow">▾</span></div>
+        <div class="sec-bd">
+          <div style="font-size:12px;line-height:1.9">
+            <b>Open it:</b> click the floating 🎨 button in the bottom-right corner — it pops open a panel and tucks away when you don't need it<br>
+            <b>Drawing:</b> pick ✏️ Pen, choose a colour and size, draw freely on the mini canvas<br>
+            <b>Highlighter:</b> pick 🖍️ Highlight for a soft see-through pastel stroke, perfect for marking up a drawing<br>
+            <b>Upload image:</b> 📁 Upload Image to Canvas loads a photo onto the drawing canvas (HEIC photos won't work — convert to PNG/JPG first)<br>
+            <b>Stickers:</b> click any emoji in the sticker grid to stamp it onto the canvas in a random spot<br>
+            <b>Custom stickers:</b> ＋ Upload Custom Sticker adds your own drawn image to the grid permanently<br>
+            <b>Drop to page:</b> ⬇️ Drop to Page sends your canvas drawing onto the current week's board with the background automatically made transparent<br>
+          </div>
+          <div style="background:var(--lav);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.9;margin-top:8px">
+            <b>On the board itself</b> (week pages and folder pages):<br>
+            <b>📝 Add Text</b> — creates a draggable text box. A small ⠿⠿⠿ grip appears at the top to move it; click anywhere in the text to type. A mini toolbar (Aa / H / ✎) lets you switch between normal, heading, or handwriting style.<br>
+            <b>📁 Add Image</b> — adds a photo directly to the board<br>
+            <b>Resize:</b> drag the coloured dot in the bottom-right corner<br>
+            <b>Delete:</b> hover and click the pink ✕<br>
+            <b>Default image:</b> set one in the sidebar to auto-appear on every new week's board
+          </div>
+        </div>
+      </div>
+
+      <!-- HIGHLIGHTING TEXT -->
+      <div class="sec sec-waiting" style="margin-bottom:14px">
+        <div class="sec-hd" onclick="toggleSec(this)">✨ Highlighting Your Notes <span class="sec-arrow">▾</span></div>
+        <div class="sec-bd">
+          <div style="font-size:12px;line-height:1.9">
+            Select any text, anywhere in the planner — Free Notes, paper notes, supervisor notes, folder pages, anything — and a small pastel colour popup appears right above your selection. Click a colour to highlight, or click ✕ in the popup to remove a highlight.<br><br>
+            Bullet (•) and Checkbox (☑️) buttons also appear above Free Notes and Text Block sections so you can build simple lists without a separate structure.
+          </div>
+        </div>
+      </div>
+
+      <!-- TROUBLESHOOTING -->
+      <div class="sec sec-super" style="margin-bottom:14px">
+        <div class="sec-hd" onclick="toggleSec(this)">🔧 Troubleshooting <span class="sec-arrow">▾</span></div>
+        <div class="sec-bd">
+          <div style="font-size:12px;line-height:1.9">
+            <b>My notes disappeared!</b> → Open planner via GitHub URL → click 📂 Load from Drive<br>
+            <b>Drive says "Loading Google..."</b> → You're opening a local file. Use the GitHub URL instead<br>
+            <b>Drive sign-in fails</b> → Check GitHub URL is added to Google Cloud authorised origins<br>
+            <b>Tasks not carrying forward</b> → Make sure tasks are ticked ✅ not just crossed out<br>
+            <b>Art not saving</b> → Hit 💾 Save Now after dropping art to page<br>
+            <b>An image won't upload / show up</b> → It's probably a HEIC file — browsers can't display these. Convert to PNG/JPG first (screenshot it, or on iPhone: Settings → Camera → Formats → Most Compatible)<br>
+            <b>A new feature seems missing on an old week</b> → After an update, the planner auto-patches older weeks the next time it loads — just open the week again. If it's still missing, mention it to Claude<br>
+            <b>Something else broken</b> → Screenshot it and ask Claude at claude.ai — paste the error from F12 → Console for fastest help 🧠
+          </div>
+        </div>
+      </div>
+
+      <div class="emoji-deco">🧠 ☁️ 💾 🔬 ✨</div>
+      <div style="height:40px"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="float-hl-popup" id="float-hl-popup"></div>
+
+<script>
+// ===================== ART ENGINE =====================
+const ART_COLORS=['#e91e63','#f06292','#f48fb1','#ff80ab','#c2185b','#ce93d8','#b39ddb','#90caf9','#80deea','#a5d6a7','#fff59d','#ffcc80','#7c4dff','#1976d2','#2e7d32','#f57c00','#5d4037','#000000','#ffffff'];
+const HIGHLIGHT_COLORS=['#fff59d','#ffccbc','#c8e6c9','#b3e5fc','#e1bee7','#f8bbd0'];
+const ART_SIZES=[2,4,8,14];
+let artTool='pen',artColor='#e91e63',artSize=4,artDrawing=false;
+const artCanvas=document.getElementById('art-canvas');
+const artCtx=artCanvas.getContext('2d');
+artCtx.fillStyle='#fffbfe';artCtx.fillRect(0,0,220,140);
+artCtx.lineCap='round';artCtx.lineJoin='round';
+
+function initArtPanel(){
+  renderStickerGrid();
+  renderSwatches('pen');
+  const sb=document.getElementById('sizes');
+  ART_SIZES.forEach((s,i)=>{
+    const b=document.createElement('div');b.className='sz-btn'+(i===1?' on':'');
+    const dot=document.createElement('div');dot.style.cssText=`width:${Math.min(s,12)}px;height:${Math.min(s,12)}px;border-radius:50%;background:#888;margin:auto`;
+    b.appendChild(dot);
+    b.onclick=()=>{artSize=s;document.querySelectorAll('.sz-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on')};
+    sb.appendChild(b);
+  });
+  function artPos(e){
+    const r=artCanvas.getBoundingClientRect();
+    const sx=artCanvas.width/r.width,sy=artCanvas.height/r.height;
+    const src=e.touches?e.touches[0]:e;
+    return[(src.clientX-r.left)*sx,(src.clientY-r.top)*sy];
+  }
+  function artStart(e){e.preventDefault();artDrawing=true;const[x,y]=artPos(e);artCtx.beginPath();artCtx.moveTo(x,y)}
+  function artMove(e){if(!artDrawing)return;e.preventDefault();const[x,y]=artPos(e);artPaint(x,y)}
+  function artEnd(){artDrawing=false;artCtx.beginPath()}
+  artCanvas.addEventListener('mousedown',artStart);artCanvas.addEventListener('mousemove',artMove);
+  artCanvas.addEventListener('mouseup',artEnd);artCanvas.addEventListener('mouseleave',artEnd);
+  artCanvas.addEventListener('touchstart',artStart,{passive:false});
+  artCanvas.addEventListener('touchmove',artMove,{passive:false});artCanvas.addEventListener('touchend',artEnd);
+}
+
+// Render the colour swatch row for either 'pen' or 'highlighter' palette
+function renderSwatches(mode){
+  const sw=document.getElementById('swatches');
+  sw.innerHTML='';
+  const colors=mode==='highlighter'?HIGHLIGHT_COLORS:ART_COLORS;
+  colors.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='swatch'+(i===0?' on':'');
+    d.style.background=c;if(c==='#ffffff')d.style.border='2px solid #ccc';
+    d.onclick=()=>{artColor=c;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('on'));d.classList.add('on')};
+    sw.appendChild(d);
+  });
+  artColor=colors[0];
+}
+
+function artPaint(x,y){
+  if(artTool==='eraser'){
+    artCtx.lineWidth=artSize;
+    artCtx.globalCompositeOperation='destination-out';
+  } else if(artTool==='highlighter'){
+    artCtx.lineWidth=artSize*2.4;
+    artCtx.globalCompositeOperation='source-over';
+    artCtx.globalAlpha=0.45;
+    artCtx.strokeStyle=artColor;
+    artCtx.lineCap='round';
+  } else {
+    artCtx.lineWidth=artSize;
+    artCtx.globalCompositeOperation='source-over';
+    artCtx.globalAlpha=1;
+    artCtx.strokeStyle=artColor;
+    artCtx.lineCap='round';
+  }
+  artCtx.lineTo(x,y);artCtx.stroke();artCtx.beginPath();artCtx.moveTo(x,y);
+  artCtx.globalAlpha=1;
+}
+
+function setTool(t){
+  artTool=t;
+  document.getElementById('btn-pen').classList.toggle('on',t==='pen');
+  document.getElementById('btn-highlighter').classList.toggle('on',t==='highlighter');
+  document.getElementById('btn-eraser').classList.toggle('on',t==='eraser');
+  if(t==='highlighter')renderSwatches('highlighter');
+  else if(t==='pen')renderSwatches('pen');
+}
+function clearCanvas(){artCtx.globalCompositeOperation='source-over';artCtx.globalAlpha=1;artCtx.fillStyle='#fffbfe';artCtx.fillRect(0,0,artCanvas.width,artCanvas.height);artCtx.beginPath()}
+// ===================== ART POPOUT TOGGLE =====================
+function toggleArtPopout(){
+  document.getElementById('art-popout').classList.toggle('open');
+}
+
+// ===================== STICKER PICKER =====================
+const builtInStickers=['🧠','🔬','🧪','💊','🫀','🐭','🧬','⚗️','📊','🌸','⭐','🩷','☕','✨','💡','🎉','🫧','🩻'];
+let customStickers=[]; // {id, dataURL}
+let customStickerIdx=0;
+
+function renderStickerGrid(){
+  const grid=document.getElementById('sticker-grid');
+  if(!grid)return;
+  grid.innerHTML='';
+  builtInStickers.forEach(em=>{
+    const b=document.createElement('button');
+    b.className='sticker-opt';b.textContent=em;
+    b.onclick=()=>stampSticker({emoji:em});
+    grid.appendChild(b);
+  });
+  customStickers.forEach(cs=>{
+    const b=document.createElement('button');
+    b.className='sticker-opt';
+    const img=document.createElement('img');img.src=cs.dataURL;
+    b.appendChild(img);
+    b.onclick=()=>stampSticker({img:cs.dataURL});
+    grid.appendChild(b);
+  });
+}
+
+function stampSticker(opt){
+  artCtx.globalCompositeOperation='source-over';
+  const x=20+Math.random()*(artCanvas.width-60);
+  const y=30+Math.random()*(artCanvas.height-60);
+  if(opt.emoji){
+    artCtx.font='28px serif';
+    artCtx.fillText(opt.emoji,x,y);
+  } else if(opt.img){
+    const im=new Image();
+    im.onload=()=>{artCtx.drawImage(im,x,y-30,40,40)};
+    im.src=opt.img;
+  }
+}
+
+function addCustomSticker(ev){
+  const f=ev.target.files[0];if(!f)return;
+  if(/\.heic$/i.test(f.name)||f.type==='image/heic'){
+    showToast('⚠️ HEIC images don\'t work — convert to PNG/JPG first');
+    ev.target.value='';return;
+  }
+  const r=new FileReader();
+  r.onload=e=>{
+    customStickers.push({id:'cs'+(customStickerIdx++),dataURL:e.target.result});
+    renderStickerGrid();
+    showToast('🩷 Custom sticker added!');
+    scheduleSave();
+  };
+  r.onerror=()=>showToast('⚠️ Could not read this file');
+  r.readAsDataURL(f);
+  ev.target.value='';
+}
+function uploadToCanvas(ev){
+  const f=ev.target.files[0];if(!f)return;
+  if(/\.heic$/i.test(f.name)||f.type==='image/heic'){
+    showToast('⚠️ HEIC images don\'t work in browsers — convert to PNG/JPG first');
+    ev.target.value='';return;
+  }
+  const r=new FileReader();
+  r.onload=e=>{
+    const i=new Image();
+    i.onload=()=>{artCtx.globalCompositeOperation='source-over';artCtx.fillStyle='#fffbfe';artCtx.fillRect(0,0,artCanvas.width,artCanvas.height);const sc=Math.min(artCanvas.width/i.width,artCanvas.height/i.height);const w=i.width*sc,h=i.height*sc;artCtx.drawImage(i,(artCanvas.width-w)/2,(artCanvas.height-h)/2,w,h);showToast('🎨 Image loaded!')};
+    i.onerror=()=>{showToast('⚠️ Could not load this image — try PNG or JPG')};
+    i.src=e.target.result;
+  };
+  r.onerror=()=>{showToast('⚠️ Could not read this file')};
+  r.readAsDataURL(f);ev.target.value='';
+}
+function dropToPage(){
+  if(!currentPage||currentPage==='cover'){showToast('⚠️ Open a week page first!');return}
+  const board=document.getElementById('art-board-'+currentPage);if(!board)return;
+  const transparentURL=getTransparentArtURL();
+  addBoardItem(board,transparentURL,10+Math.random()*40,10+Math.random()*30,160,120);
+  showToast('✅ Art added to board!');scheduleSave();
+}
+
+// Export the art canvas with the cream background removed (transparent)
+function getTransparentArtURL(){
+  const tmp=document.createElement('canvas');
+  tmp.width=artCanvas.width;tmp.height=artCanvas.height;
+  const tctx=tmp.getContext('2d');
+  tctx.drawImage(artCanvas,0,0);
+  const imgData=tctx.getImageData(0,0,tmp.width,tmp.height);
+  const d=imgData.data;
+  // Background colour is #fffbfe -> 255,251,254. Remove near-matches.
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2];
+    if(r>248&&g>244&&b>248){ d[i+3]=0; } // make transparent
+  }
+  tctx.putImageData(imgData,0,0);
+  return tmp.toDataURL();
+}
+
+// ===================== COLLAGE BOARD =====================
+let defaultImageDataURL=null;
+function setDefaultImage(ev){
+  const f=ev.target.files[0];if(!f)return;
+  if(/\.heic$/i.test(f.name)||f.type==='image/heic'){
+    showToast('⚠️ HEIC images don\'t work in browsers — convert to PNG/JPG first');
+    ev.target.value='';
+    return;
+  }
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      defaultImageDataURL=e.target.result;
+      document.getElementById('default-img-name').textContent='🖼️ ✓ '+f.name;
+      showToast('Default image set!');scheduleSave();
+    };
+    img.onerror=()=>{showToast('⚠️ Could not load this image — try PNG or JPG')};
+    img.src=e.target.result;
+  };
+  r.onerror=()=>{showToast('⚠️ Could not read this file')};
+  r.readAsDataURL(f);ev.target.value='';
+}
+function clearDefaultImage(){defaultImageDataURL=null;document.getElementById('default-img-name').textContent='🖼️ No default image set';scheduleSave()}
+
+function addBoardItem(board,src,x,y,w,h){
+  const hint=board.querySelector('.art-board-hint');if(hint)hint.style.display='none';
+  const item=document.createElement('div');item.className='board-item';item.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  const img=document.createElement('img');img.src=src;item.appendChild(img);
+  const del=document.createElement('div');del.className='delete-handle';del.textContent='✕';
+  del.onclick=e=>{e.stopPropagation();item.remove();if(!board.querySelector('.board-item')){const h=board.querySelector('.art-board-hint');if(h)h.style.display='block'}scheduleSave()};
+  item.appendChild(del);
+  const rh=document.createElement('div');rh.className='resize-handle';item.appendChild(rh);
+  item.addEventListener('mousedown',e=>{if(e.target===del||e.target===rh)return;selectBoardItem(item)});
+  makeDraggable(item,board);makeResizable(item,rh,board);
+  board.appendChild(item);selectBoardItem(item);
+}
+function selectBoardItem(item){document.querySelectorAll('.board-item').forEach(i=>i.classList.remove('selected'));item.classList.add('selected')}
+
+function addTextToBoard(pageId){
+  const board=document.getElementById('art-board-'+pageId);
+  if(!board)return;
+  const br=board.getBoundingClientRect();
+  const w=180,h=70;
+  const x=Math.max(0,Math.min(br.width-w,30+Math.random()*60));
+  const y=Math.max(0,Math.min(br.height-h,20+Math.random()*40));
+  const hint=board.querySelector('.art-board-hint');if(hint)hint.style.display='none';
+  const item=buildTextBoardItem('Type here...',x,y,w,h,'normal');
+  board.appendChild(item);
+  const txt=item.querySelector('.board-text');
+  txt.focus();
+  document.execCommand('selectAll',false,null);
+  selectBoardItem(item);
+  makeDraggable(item,board,txt);
+  makeResizable(item,item.querySelector('.resize-handle'),board);
+  scheduleSave();
+}
+
+// Build a complete text board item: text box + style toolbar + delete + resize handles
+function buildTextBoardItem(text,x,y,w,h,fontStyle){
+  const item=document.createElement('div');
+  item.className='board-item board-item-text';
+  item.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+
+  // Mini style toolbar (Normal / Heading / Handwriting)
+  const toolbar=document.createElement('div');
+  toolbar.className='text-style-mini';
+  const styles=[['normal','Aa'],['heading','H'],['handwriting','✎']];
+  styles.forEach(([key,label])=>{
+    const b=document.createElement('button');
+    b.textContent=label;
+    b.title=key==='normal'?'Normal text':key==='heading'?'Heading style':'Handwriting style';
+    if(key===fontStyle)b.classList.add('active');
+    b.onclick=(e)=>{
+      e.stopPropagation();
+      const txt=item.querySelector('.board-text');
+      txt.classList.remove('font-handwriting','font-heading');
+      if(key==='handwriting')txt.classList.add('font-handwriting');
+      if(key==='heading')txt.classList.add('font-heading');
+      toolbar.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      scheduleSave();
+    };
+    toolbar.appendChild(b);
+  });
+  item.appendChild(toolbar);
+
+  const dragGrip=document.createElement('div');
+  dragGrip.className='text-drag-grip';
+  dragGrip.title='Drag to move';
+  dragGrip.textContent='⠿⠿⠿';
+  item.appendChild(dragGrip);
+
+  const txt=document.createElement('div');
+  txt.className='board-text'+(fontStyle==='handwriting'?' font-handwriting':fontStyle==='heading'?' font-heading':'');
+  txt.contentEditable='true';
+  txt.textContent=text;
+  item.appendChild(txt);
+
+  const del=document.createElement('div');del.className='delete-handle';del.textContent='✕';
+  del.onclick=e=>{
+    e.stopPropagation();item.remove();
+    const board=document.querySelector('.art-board, .freeform-board');
+    scheduleSave();
+  };
+  item.appendChild(del);
+
+  const rh=document.createElement('div');rh.className='resize-handle';item.appendChild(rh);
+
+  item.addEventListener('mousedown',e=>{
+    if(e.target===del||e.target===rh||e.target===txt||toolbar.contains(e.target))return;
+    selectBoardItem(item);
+  });
+
+  return item;
+}
+function makeDraggable(item,board,excludeEl){
+  let sx,sy,sl,st;
+  item.addEventListener('mousedown',e=>{
+    if(e.target.classList.contains('resize-handle')||e.target.classList.contains('delete-handle'))return;
+    // Never start a drag from inside the editable text itself — let clicks/typing work normally.
+    // Dragging a text box happens by grabbing anywhere on its border/background instead.
+    if(excludeEl&&(e.target===excludeEl||excludeEl.contains(e.target)))return;
+    e.preventDefault();sx=e.clientX;sy=e.clientY;sl=parseInt(item.style.left)||0;st=parseInt(item.style.top)||0;
+    const mv=e=>{const br=board.getBoundingClientRect();item.style.left=Math.max(0,Math.min(br.width-parseInt(item.style.width),sl+(e.clientX-sx)))+'px';item.style.top=Math.max(0,Math.min(br.height-parseInt(item.style.height),st+(e.clientY-sy)))+'px'};
+    const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);scheduleSave()};
+    document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);
+  });
+}
+function makeResizable(item,handle,board){
+  handle.addEventListener('mousedown',e=>{
+    e.preventDefault();e.stopPropagation();const sx=e.clientX,sy=e.clientY,sw=parseInt(item.style.width),sh=parseInt(item.style.height);
+    const mv=e=>{const br=board.getBoundingClientRect();item.style.width=Math.min(br.width-(parseInt(item.style.left)||0),Math.max(40,sw+(e.clientX-sx)))+'px';item.style.height=Math.min(br.height-(parseInt(item.style.top)||0),Math.max(30,sh+(e.clientY-sy)))+'px'};
+    const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);scheduleSave()};
+    document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);
+  });
+}
+function uploadDirectToBoard(ev,pageId){
+  const f=ev.target.files[0];if(!f)return;
+  if(/\.heic$/i.test(f.name)||f.type==='image/heic'){
+    showToast('⚠️ HEIC images don\'t work in browsers — convert to PNG/JPG first');
+    ev.target.value='';
+    return;
+  }
+  const r=new FileReader();r.onload=e=>{
+    const board=document.getElementById('art-board-'+pageId);if(!board)return;
+    const i=new Image();
+    i.onload=()=>{const maxW=280,maxH=170;const sc=Math.min(maxW/i.width,maxH/i.height,1);const w=Math.round(i.width*sc),h=Math.round(i.height*sc);const br=board.getBoundingClientRect();addBoardItem(board,e.target.result,Math.max(0,Math.min(br.width-w,20+Math.random()*40)),Math.max(0,Math.min(br.height-h,10+Math.random()*30)),w,h);showToast('🖼️ Image added!')};
+    i.onerror=()=>{showToast('⚠️ Could not load this image — try PNG or JPG')};
+    i.src=e.target.result;
+  };
+  r.onerror=()=>{showToast('⚠️ Could not read this file')};
+  r.readAsDataURL(f);ev.target.value='';
+}
+function clearBoard(boardId){
+  const b=document.getElementById(boardId);if(!b)return;
+  b.querySelectorAll('.board-item').forEach(i=>i.remove());
+  const h=b.querySelector('.art-board-hint');if(h)h.style.display='block';scheduleSave();
+}
+
+// ===================== TOAST =====================
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+
+// ===================== SAVE =====================
+const SAVE_KEY='neuro_planner_v4';
+let saveTimer=null;
+function scheduleSave(){clearTimeout(saveTimer);document.getElementById('save-status').textContent='Unsaved...';saveTimer=setTimeout(autoSave,1500)}
+// Bake live input values into HTML attributes so they survive innerHTML serialization
+function bakeInputValues(){
+  document.querySelectorAll('.tc, .note-checkbox').forEach(c=>{c.checked?c.setAttribute('data-checked','1'):c.removeAttribute('data-checked')});
+  document.querySelectorAll('input.link-input, input.date-input, input.week-date-input').forEach(i=>{
+    i.setAttribute('value', i.value);
+  });
+}
+
+function autoSave(){
+  try{
+    bakeInputValues();
+    const data={
+      weekCount,currentPage,
+      tocHTML:document.getElementById('toc-weeks').innerHTML,
+      coverHTML:document.getElementById('page-cover').innerHTML,
+      pages:{},
+      artDataURL:artCanvas.toDataURL(),
+      defaultImageDataURL,defaultImgName:document.getElementById('default-img-name').textContent,
+      customStickers,
+      folderCount,folderPageCount,
+      foldersHTML:document.getElementById('toc-folders').innerHTML,
+      folderPages:{}
+    };
+    document.querySelectorAll('.page[id^="page-week"]').forEach(p=>{data.pages[p.id]=p.innerHTML});
+    document.querySelectorAll('.page[id^="page-fpage"]').forEach(p=>{data.folderPages[p.id]=p.innerHTML});
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+    document.getElementById('save-status').textContent='Saved '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' ✓';
+  }catch(e){document.getElementById('save-status').textContent='Save failed'}
+}
+function manualSave(){autoSave();showToast('💾 Saved locally!')}
+
+// ===================== GOOGLE DRIVE INTEGRATION =====================
+const DRIVE_FILE_NAME = 'neuro_phd_planner.json';
+const DRIVE_SCOPES    = 'https://www.googleapis.com/auth/drive.file';
+let gapiReady=false, tokenClient=null, driveFileId=null;
+let gClientId = localStorage.getItem('neuro_planner_client_id')||'';
+const IS_LOCAL = location.protocol === 'file:';
+const GITHUB_URL = 'https://lucybedwell76-byte.github.io';
+
+// Show/hide client ID input based on whether we have one
+function initDriveUI(){
+  const row=document.getElementById('client-id-row');
+  const inp=document.getElementById('client-id-input');
+  if(IS_LOCAL){
+    setDriveStatus('⚠️ Open via GitHub to use Drive','');
+    const driveBtns=document.querySelectorAll('.btn-drive,.btn-drive-load');
+    driveBtns.forEach(b=>{b.style.opacity='0.5';b.title='Only works on GitHub Pages — see instructions page'});
+    if(row)row.style.display='none';
+    return;
+  }
+  if(gClientId){
+    if(row)row.style.display='none';
+    loadGoogleAPIs();
+  } else {
+    if(row)row.style.display='flex';
+    setDriveStatus('Enter your Client ID below ↓','');
+  }
+  if(inp&&gClientId)inp.value=gClientId;
+}
+
+function saveClientId(){
+  const inp=document.getElementById('client-id-input');
+  if(!inp||!inp.value.trim()){showToast('⚠️ Please paste your Client ID first');return}
+  gClientId=inp.value.trim();
+  localStorage.setItem('neuro_planner_client_id',gClientId);
+  document.getElementById('client-id-row').style.display='none';
+  showToast('✅ Client ID saved! Loading Google...');
+  loadGoogleAPIs();
+}
+
+function loadGoogleAPIs(){
+  setDriveStatus('Loading Google...','');
+  // Load GAPI
+  if(!document.getElementById('gapi-script')){
+    const s=document.createElement('script');
+    s.id='gapi-script';s.src='https://apis.google.com/js/api.js';
+    s.onload=()=>{gapi.load('client',initGapiClient)};
+    document.head.appendChild(s);
+  }
+  // Load GIS token client
+  if(!document.getElementById('gis-script')){
+    const s=document.createElement('script');
+    s.id='gis-script';s.src='https://accounts.google.com/gsi/client';
+    s.onload=initTokenClient;
+    document.head.appendChild(s);
+  }
+}
+
+async function initGapiClient(){
+  await gapi.client.init({
+    discoveryDocs:['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest']
+  });
+  gapiReady=true;
+  setDriveStatus('Ready — sign in to sync ☁️','signin');
+}
+
+function initTokenClient(){
+  tokenClient=google.accounts.oauth2.initTokenClient({
+    client_id:gClientId,
+    scope:DRIVE_SCOPES,
+    callback:(resp)=>{
+      if(resp.error){setDriveStatus('Sign-in failed ❌','signin');return}
+      setDriveStatus('Connected to Drive ✅','');
+      showToast('☁️ Connected to Google Drive!');
+    }
+  });
+}
+
+function driveSignIn(){
+  if(!tokenClient){showToast('⚠️ Still loading Google APIs, try again in a moment');return}
+  tokenClient.requestAccessToken({prompt:'consent'});
+}
+
+function setDriveStatus(msg,showSignIn){
+  const t=document.getElementById('drive-status-text');
+  const b=document.getElementById('drive-signin-btn');
+  if(t)t.textContent=msg;
+  if(b)b.style.display=showSignIn==='signin'?'inline':'none';
+}
+
+// Collect all planner data into a JSON blob
+function collectPlannerData(){
+  bakeInputValues();
+  return JSON.stringify({
+    weekCount, currentPage,
+    tocHTML:document.getElementById('toc-weeks').innerHTML,
+    coverHTML:document.getElementById('page-cover').innerHTML,
+    pages:Object.fromEntries([...document.querySelectorAll('.page[id^="page-week"]')].map(p=>[p.id,p.innerHTML])),
+    artDataURL:artCanvas.toDataURL(),
+    defaultImageDataURL,
+    defaultImgName:document.getElementById('default-img-name').textContent,
+    customStickers,
+    folderCount,folderPageCount,
+    foldersHTML:document.getElementById('toc-folders').innerHTML,
+    folderPages:Object.fromEntries([...document.querySelectorAll('.page[id^="page-fpage"]')].map(p=>[p.id,p.innerHTML])),
+    savedAt:new Date().toISOString()
+  });
+}
+
+async function driveSave(){
+  if(!gapiReady){showToast('⚠️ Google not ready yet, try again in a moment');return}
+  const token=gapi.client.getToken();
+  if(!token){driveSignIn();return}
+  setDriveStatus('Saving to Drive...','');
+  try{
+    const content=collectPlannerData();
+    const blob=new Blob([content],{type:'application/json'});
+    // Search for existing file
+    if(!driveFileId){
+      const search=await gapi.client.drive.files.list({
+        q:`name='${DRIVE_FILE_NAME}' and trashed=false`,
+        fields:'files(id,name)',spaces:'drive'
+      });
+      if(search.result.files&&search.result.files.length>0){
+        driveFileId=search.result.files[0].id;
+      }
+    }
+    const form=new FormData();
+    const meta={name:DRIVE_FILE_NAME,mimeType:'application/json'};
+    form.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));
+    form.append('file',blob);
+    const method=driveFileId?'PATCH':'POST';
+    const url=driveFileId
+      ?`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`
+      :'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+    const resp=await fetch(url,{method,headers:{Authorization:'Bearer '+token.access_token},body:form});
+    const result=await resp.json();
+    if(result.id){
+      driveFileId=result.id;
+      const time=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      setDriveStatus('Saved to Drive '+time+' ✅','');
+      showToast('☁️ Saved to Google Drive!');
+      // Also save locally
+      localStorage.setItem(SAVE_KEY,collectPlannerData());
+      document.getElementById('save-status').textContent='Saved '+time+' ✓';
+    } else {
+      throw new Error(result.error?.message||'Unknown error');
+    }
+  }catch(e){
+    setDriveStatus('Save failed — check connection','signin');
+    showToast('❌ Drive save failed: '+e.message);
+  }
+}
+
+async function driveLoad(){
+  if(!gapiReady){showToast('⚠️ Google not ready yet');return}
+  const token=gapi.client.getToken();
+  if(!token){driveSignIn();return}
+  setDriveStatus('Loading from Drive...','');
+  try{
+    // Find file
+    const search=await gapi.client.drive.files.list({
+      q:`name='${DRIVE_FILE_NAME}' and trashed=false`,
+      fields:'files(id,name,modifiedTime)',spaces:'drive',
+      orderBy:'modifiedTime desc'
+    });
+    if(!search.result.files||search.result.files.length===0){
+      setDriveStatus('No save found in Drive','');
+      showToast('⚠️ No planner save found in Drive yet — save first!');
+      return;
+    }
+    driveFileId=search.result.files[0].id;
+    const fileResp=await fetch(
+      `https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,
+      {headers:{Authorization:'Bearer '+token.access_token}}
+    );
+    const data=await fileResp.json();
+    restoreState(data);
+    const time=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    setDriveStatus('Loaded from Drive '+time+' ✅','');
+    showToast('📂 Planner loaded from Google Drive!');
+  }catch(e){
+    setDriveStatus('Load failed','signin');
+    showToast('❌ Drive load failed: '+e.message);
+  }
+}
+
+// Init Drive UI on load
+document.addEventListener('DOMContentLoaded',initDriveUI);
+
+function restoreBoardInteractivity(pg){
+  pg.querySelectorAll('.board-item').forEach(item=>{
+    const board=item.closest('.art-board, .freeform-board');if(!board)return;
+    const del=item.querySelector('.delete-handle');
+    const rh=item.querySelector('.resize-handle');
+    let txt=item.querySelector('.board-text');
+    // PATCH: inject style toolbar for text items saved before it existed
+    if(txt&&!item.querySelector('.text-style-mini')){
+      const toolbar=document.createElement('div');
+      toolbar.className='text-style-mini';
+      const styles=[['normal','Aa'],['heading','H'],['handwriting','✎']];
+      const currentStyle=txt.classList.contains('font-handwriting')?'handwriting':txt.classList.contains('font-heading')?'heading':'normal';
+      styles.forEach(([key,label])=>{
+        const b=document.createElement('button');
+        b.textContent=label;
+        b.title=key==='normal'?'Normal text':key==='heading'?'Heading style':'Handwriting style';
+        if(key===currentStyle)b.classList.add('active');
+        b.onclick=(e)=>{
+          e.stopPropagation();
+          txt.classList.remove('font-handwriting','font-heading');
+          if(key==='handwriting')txt.classList.add('font-handwriting');
+          if(key==='heading')txt.classList.add('font-heading');
+          toolbar.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+          b.classList.add('active');
+          scheduleSave();
+        };
+        toolbar.appendChild(b);
+      });
+      item.insertBefore(toolbar,item.firstChild);
+    }
+    if(del)del.onclick=e=>{e.stopPropagation();item.remove();scheduleSave()};
+    item.addEventListener('mousedown',e=>{if(e.target===del||e.target===rh||e.target===txt||item.querySelector('.text-style-mini')?.contains(e.target))return;selectBoardItem(item)});
+    if(rh)makeResizable(item,rh,board);
+    makeDraggable(item,board,txt||undefined);
+  });
+  pg.querySelectorAll('.art-board, .freeform-board').forEach(board=>{
+    board.addEventListener('mousedown',e=>{if(e.target===board||e.target.classList.contains('art-board-hint'))document.querySelectorAll('.board-item').forEach(i=>i.classList.remove('selected'))});
+  });
+}
+
+function restoreState(data){
+  weekCount=data.weekCount||0;
+  folderCount=data.folderCount||0;
+  folderPageCount=data.folderPageCount||0;
+  document.getElementById('toc-weeks').innerHTML=data.tocHTML||'';
+  if(data.foldersHTML!==undefined)document.getElementById('toc-folders').innerHTML=data.foldersHTML||'';
+  attachTocHandlers();
+  attachFolderHandlers();
+  if(data.coverHTML)document.getElementById('page-cover').innerHTML=data.coverHTML;
+  const area=document.getElementById('main-area');
+  Object.entries(data.pages||{}).forEach(([pid,html])=>{
+    let pg=document.getElementById(pid);
+    if(!pg){pg=document.createElement('div');pg.className='page';pg.id=pid;area.appendChild(pg)}
+    pg.innerHTML=html;
+    restoreBoardInteractivity(pg);
+    // Re-attach drag handlers and refresh countdowns for date items
+    pg.querySelectorAll('.di').forEach(di=>{
+      di.draggable=true;
+      attachDragHandlers(di);
+      const dateInp=di.querySelector('.date-input');
+      if(dateInp)updateCountdown(dateInp);
+    });
+    // PATCH: inject Snapshot/AI Backup buttons if this page was saved before they existed
+    patchMissingBackupButtons(pg, pid.replace('page-',''));
+    patchMissingNotesToolbar(pg, pid.replace('page-',''));
+  });
+  // PATCH: fix any week's "Last Week" link now that all weeks exist in the DOM
+  document.querySelectorAll('.page[id^="page-week"]').forEach(pg=>{
+    patchMissingPrevId(pg, pg.id.replace('page-',''));
+  });
+  // Restore custom folder pages
+  Object.entries(data.folderPages||{}).forEach(([pid,html])=>{
+    let pg=document.getElementById(pid);
+    if(!pg){pg=document.createElement('div');pg.className='page';pg.id=pid;area.appendChild(pg)}
+    pg.innerHTML=html;
+    restoreBoardInteractivity(pg);
+  });
+  document.querySelectorAll('.tc[data-checked="1"], .note-checkbox[data-checked="1"]').forEach(c=>c.checked=true);
+  if(data.artDataURL){const i=new Image();i.onload=()=>artCtx.drawImage(i,0,0);i.src=data.artDataURL}
+  if(data.defaultImageDataURL){defaultImageDataURL=data.defaultImageDataURL;if(data.defaultImgName)document.getElementById('default-img-name').textContent=data.defaultImgName}
+  if(data.customStickers&&Array.isArray(data.customStickers)){customStickers=data.customStickers;renderStickerGrid()}
+  if(data.currentPage)showPage(data.currentPage);
+  // Refresh any live "Last Week" mirrors after restore
+  setTimeout(syncAllVisibleLastWeekGrids, 50);
+  setTimeout(propagateDatesForward, 100);
+  document.getElementById('save-status').textContent='Restored '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' ✓';
+}
+
+// Patch older saved pages that don't have the Snapshot / AI Backup buttons yet
+function patchMissingBackupButtons(pg, id){
+  const meta=pg.querySelector('.pg-meta');
+  if(!meta)return;
+  if(meta.querySelector('.backup-btn'))return; // already has them
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;gap:4px;margin-top:4px';
+  row.innerHTML=`<button class="backup-btn" onclick="snapshotWeekPDF('${id}')" title="Save a print-friendly snapshot of this week">📸 Snapshot</button><button class="backup-btn" onclick="exportWeekAI('${id}')" title="Save a tiny AI-readable backup of this week">🤖 AI Backup</button>`;
+  meta.appendChild(row);
+}
+
+// PATCH: inject the bullet/checkbox/highlighter toolbar above Free Notes if saved before it existed
+// PATCH: fix a week's "Last Week" link if data-prev-id was saved incorrectly
+// (e.g. blank or wrong) — infer the correct previous week from TOC order.
+function patchMissingPrevId(pg, id){
+  const doneSection=pg.querySelector('.sec-done');
+  if(!doneSection)return;
+  const current=doneSection.getAttribute('data-prev-id');
+  // If it's already a real, existing week id, leave it alone
+  if(current&&document.getElementById('page-'+current))return;
+
+  // Infer from TOC order: find this week's entry, then the one directly above it
+  const tocItem=document.getElementById('toc-'+id);
+  if(!tocItem)return;
+  const allWeekItems=[...document.querySelectorAll('#toc-weeks .toc-item')];
+  const idx=allWeekItems.indexOf(tocItem);
+  if(idx>0){
+    const prevTocItem=allWeekItems[idx-1];
+    const prevId=prevTocItem.id.replace('toc-','');
+    if(prevId&&document.getElementById('page-'+prevId)){
+      doneSection.setAttribute('data-prev-id',prevId);
+    }
+  } else {
+    // This genuinely is the first week — make sure attribute is explicitly empty, not missing
+    if(current===null)doneSection.setAttribute('data-prev-id','');
+  }
+}
+
+function patchMissingNotesToolbar(pg, id){
+  const notesEl=pg.querySelector('.free-notes');
+  if(!notesEl)return;
+  if(!notesEl.id)notesEl.id=id+'-notes';
+  const secBd=notesEl.closest('.sec-bd');
+  if(!secBd)return;
+  const existingToolbar=secBd.querySelector('.notes-toolbar');
+  if(existingToolbar){
+    // Patch in highlighter swatches if missing from an older toolbar
+    if(!existingToolbar.querySelector('.hl-swatches')){
+      const span=document.createElement('span');
+      span.className='hl-swatches';
+      span.innerHTML=buildHighlightSwatchesHTML();
+      existingToolbar.appendChild(span);
+    }
+    return;
+  }
+  const toolbar=document.createElement('div');
+  toolbar.className='notes-toolbar';
+  toolbar.innerHTML=`<button class="notes-tb-btn" onclick="insertBulletAtCursor('${notesEl.id}')">• Bullet</button><button class="notes-tb-btn" onclick="insertCheckboxAtCursor('${notesEl.id}')">☑️ Checkbox</button><span class="hl-swatches">${buildHighlightSwatchesHTML()}</span>`;
+  secBd.insertBefore(toolbar, notesEl);
+}
+
+function attachTocHandlers(){
+  document.querySelectorAll('#toc-weeks .toc-item').forEach(item=>{
+    const id=item.id.replace('toc-','');if(!id)return;
+    const lbl=item.querySelector('.toc-label');
+    let delBtn=item.querySelector('.toc-del-btn');
+    // PATCH: inject delete button if this entry was saved before it existed
+    if(!delBtn){
+      delBtn=document.createElement('button');
+      delBtn.className='toc-del-btn';
+      delBtn.title='Delete this week';
+      delBtn.textContent='✕';
+      item.appendChild(delBtn);
+    }
+    if(lbl)lbl.contentEditable='false';
+    item.addEventListener('click',e=>{if(lbl&&lbl.contentEditable==='true'&&document.activeElement===lbl)return;showPage(id)});
+    delBtn.onclick=e=>{e.stopPropagation();deleteWeek(id)};
+    if(lbl){
+      item.addEventListener('dblclick',e=>{e.stopPropagation();lbl.contentEditable='true';lbl.focus();const r=document.createRange();r.selectNodeContents(lbl);r.collapse(false);const s=window.getSelection();s.removeAllRanges();s.addRange(r)});
+      lbl.addEventListener('blur',()=>{lbl.contentEditable='false';scheduleSave()});
+      lbl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lbl.blur()}});
+    }
+  });
+}
+
+function attachFolderHandlers(){
+  document.querySelectorAll('#toc-folders .folder-block').forEach(block=>{
+    const fid=block.id.replace('tocfolder-','');if(!fid)return;
+    const hd=block.querySelector('.folder-hd');
+    const lbl=block.querySelector('.folder-label');
+    const delBtn=block.querySelector('.folder-hd .toc-del-btn');
+    const addBtn=block.querySelector('.folder-add-page-btn');
+    if(lbl)lbl.contentEditable='false';
+    if(hd)hd.onclick=()=>toggleFolder(fid);
+    if(lbl)lbl.ondblclick=e=>{e.stopPropagation();editFolderLabel(fid)};
+    if(delBtn)delBtn.onclick=e=>{e.stopPropagation();deleteFolder(fid)};
+    if(addBtn)addBtn.onclick=()=>addFolderPage(fid);
+    block.querySelectorAll('.folder-page-item').forEach(item=>{
+      const pid=item.id.replace('tocpage-','');if(!pid)return;
+      const plbl=item.querySelector('span');
+      const pdel=item.querySelector('.toc-del-btn');
+      if(plbl)plbl.contentEditable='false';
+      item.onclick=e=>{if(plbl&&plbl.contentEditable==='true'&&document.activeElement===plbl)return;showPage(pid)};
+      if(plbl)plbl.ondblclick=e=>{e.stopPropagation();editFolderPageLabel(pid)};
+      if(pdel)pdel.onclick=e=>{e.stopPropagation();deleteFolderPage(pid)};
+    });
+  });
+}
+
+function exportPlanner(){
+  document.querySelectorAll('.tc, .note-checkbox').forEach(c=>{c.checked?c.setAttribute('checked','checked'):c.removeAttribute('checked')});
+  document.querySelectorAll('input.link-input, input.date-input, input.week-date-input').forEach(i=>{i.setAttribute('value', i.value)});
+  const artURL=artCanvas.toDataURL();
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>🧠 Neuro PhD Weekly Planner</title>
+<script>window.__artURL="${artURL}";<\/script>
+${document.querySelector('style').outerHTML}
+${document.querySelector('link').outerHTML}
+</head><body>${document.querySelector('.app').outerHTML}<div class="toast" id="toast"></div>
+<script>
+let currentPage='cover',weekCount=0;
+function showPage(id){currentPage=id;document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));document.querySelectorAll('.toc-item').forEach(t=>t.classList.remove('active'));var pg=document.getElementById('page-'+id);if(pg)pg.classList.add('show');var ti=document.getElementById('toc-'+id);if(ti)ti.classList.add('active')}
+function toggleSec(h){h.parentElement.classList.toggle('closed')}
+function switchTab(el,pid,cid){document.getElementById(cid).querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));document.getElementById(pid).classList.add('on');el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
+function addTask(lid){var ul=document.getElementById(lid);if(!ul)return;var li=document.createElement('li');li.className='ti';li.innerHTML='<input type="checkbox" class="tc" onchange="onTaskCheck(this)"><span class="tt" contenteditable="true"></span><button class="task-del" onclick="this.closest(\'li\').remove()" title="Remove">✕</button>';ul.appendChild(li);li.querySelector('.tt').focus()}
+function addDate(lid){
+  var c=document.getElementById(lid);var d=document.createElement('div');d.className='di';d.draggable=true;
+  var todayStr=new Date().toISOString().slice(0,10);
+  d.innerHTML='<span class="drag-handle">⠿</span><input type="date" class="date-input" value="'+todayStr+'" onchange="updateCountdown(this)"><span class="dt" contenteditable="true">Event name</span><span class="countdown-badge"></span><button class="del-btn" onclick="this.parentElement.remove()">✕</button>';
+  c.appendChild(d);updateCountdown(d.querySelector('.date-input'));attachDragHandlers(d);d.querySelector('.dt').focus();
+}
+function updateCountdown(input){
+  var badge=input.closest('.di').querySelector('.countdown-badge');if(!badge||!input.value){if(badge)badge.textContent='';return}
+  var today=new Date();today.setHours(0,0,0,0);var target=new Date(input.value+'T00:00:00');
+  var days=Math.round((target-today)/(1000*60*60*24));badge.className='countdown-badge';
+  if(days<0){badge.textContent='Past';badge.classList.add('countdown-past')}
+  else if(days===0){badge.textContent='Today!';badge.classList.add('countdown-soon')}
+  else if(days===1){badge.textContent='Tomorrow';badge.classList.add('countdown-soon')}
+  else if(days<=7){badge.textContent=days+' days';badge.classList.add('countdown-soon')}
+  else if(days<=30){badge.textContent=days+' days';badge.classList.add('countdown-mid')}
+  else{badge.textContent=days+' days';badge.classList.add('countdown-far')}
+}
+function attachDragHandlers(item){
+  item.addEventListener('dragstart',function(){item.classList.add('dragging')});
+  item.addEventListener('dragend',function(){item.classList.remove('dragging')});
+  item.addEventListener('dragover',function(e){
+    e.preventDefault();var dragging=item.parentElement.querySelector('.dragging');if(!dragging||dragging===item)return;
+    var rect=item.getBoundingClientRect();var before=(e.clientY-rect.top)<rect.height/2;
+    item.parentElement.insertBefore(dragging,before?item:item.nextSibling);
+  });
+}
+function openLink(elId){var el=document.getElementById(elId);if(!el)return;var url=(el.value!==undefined?el.value:el.innerText).trim();if(!url)return;if(!url.startsWith('http'))url='https://'+url;window.open(url,'_blank','noopener')}
+function addPaper(cid){var c=document.getElementById(cid);var uid='paper-link-'+Date.now();var d=document.createElement('div');d.className='paper-card';d.innerHTML='<div class="paper-t" contenteditable="true">Paper title...</div><div class="link-row"><input type="text" class="link-input" id="'+uid+'" placeholder="Paste link here..."><button class="link-open-btn" onclick="openLink(\''+uid+'\')">🔗 Open</button></div><div class="paper-n" contenteditable="true">Key takeaways...</div>';c.appendChild(d)}
+function addSupervisor(gid){var g=document.getElementById(gid);var d=document.createElement('div');d.className='sup-card';d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="sup-name" contenteditable="true">Supervisor</div><button onclick="this.closest(\'.sup-card\').remove()" style="background:none;border:none;cursor:pointer;color:#f9a0b8;font-size:16px;line-height:1;padding:0">✕</button></div><div class="sup-notes" contenteditable="true">Notes...</div>';g.appendChild(d)}
+function addDayItem(cid){var c=document.getElementById(cid);if(!c)return;var d=document.createElement('div');d.className='dt-item';d.contentEditable='true';c.appendChild(d);d.focus()}
+function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600)}
+function manualSave(){showToast('💾 Download a fresh copy to save!')}
+function exportPlanner(){showToast('Use original file to export.')}
+function exportWeekAI(id){showToast('🤖 Open the live planner version to use AI backup')}
+function snapshotWeekPDF(id){showToast('📸 Open the live planner version to use Snapshot')}
+function exportAllWeeksAI(){showToast('🤖 Open the live planner version to use AI backup')}
+function toggleArtPopout(){var p=document.getElementById('art-popout');if(p)p.classList.toggle('open')}
+function clearBoard(boardId){var b=document.getElementById(boardId);if(!b)return;var items=b.querySelectorAll('.board-item');for(var i=0;i<items.length;i++)items[i].remove();var h=b.querySelector('.art-board-hint');if(h)h.style.display='block'}
+function onTaskCheck(){}
+function openPlanner(){showPage('week1')}
+function addWeek(){showToast('Use original file to add weeks.')}
+document.querySelectorAll('.page[id^="page-week"]').forEach(function(p){var n=parseInt(p.id.replace('page-week',''));if(n>weekCount)weekCount=n});
+document.querySelectorAll('.toc-item').forEach(function(item){var id=item.id.replace('toc-','');if(id)item.onclick=function(){showPage(id)}});
+document.querySelectorAll('.di').forEach(function(di){di.draggable=true;attachDragHandlers(di);var dateInp=di.querySelector('.date-input');if(dateInp)updateCountdown(dateInp)});
+window.addEventListener('load',function(){var c=document.getElementById('art-canvas');if(!c||!window.__artURL)return;var ctx=c.getContext('2d');var i=new Image();i.onload=function(){ctx.drawImage(i,0,0)};i.src=window.__artURL});
+<\/script></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='neuro_planner_'+new Date().toISOString().slice(0,10)+'.html';a.click();URL.revokeObjectURL(a.href);showToast('⬇️ Downloaded!');
+}
+
+// ===================== NAVIGATION =====================
+let currentPage='cover';
+let weekCount=0;
+
+function showPage(id){
+  currentPage=id;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.toc-item, .folder-page-item').forEach(t=>t.classList.remove('active'));
+  const pg=document.getElementById('page-'+id)||document.getElementById('page-cover');
+  if(pg)pg.classList.add('show');
+  const ti=document.getElementById('toc-'+id)||document.getElementById('tocpage-'+id);
+  if(ti)ti.classList.add('active');
+}
+function openPlanner(){if(weekCount===0)addWeek();else showPage('week1')}
+
+// ===================== LIVE CARRY-FORWARD =====================
+// Called every time a checkbox is ticked/unticked
+function onTaskCheck(checkbox){
+  scheduleSave();
+  // Find which week page this checkbox belongs to
+  const page=checkbox.closest('.page[id^="page-week"]');if(!page)return;
+  const pageNum=parseInt(page.id.replace('page-week',''));
+  // Find the section list id (tasks/wetlab/waiting/order)
+  const ul=checkbox.closest('ul[id]');if(!ul)return;
+  const listType=ul.id.replace('-week'+pageNum,''); // e.g. "tasks", "wetlab"
+  const task=checkbox.closest('li').querySelector('.tt');
+  const taskText=task?task.innerText.trim():'';
+  if(!taskText)return;
+
+  // Update ALL future week pages
+  for(let n=pageNum+1;n<=weekCount;n++){
+    const nextId='week'+n;
+    const nextUl=document.getElementById(listType+'-'+nextId);if(!nextUl)continue;
+    // Check if this task text already exists there
+    const existing=[...nextUl.querySelectorAll('.tt')].find(t=>t.innerText.trim()===taskText);
+    if(checkbox.checked){
+      // Remove from future week if it's there (task done!)
+      if(existing)existing.closest('li').remove();
+    } else {
+      // Add back to future week if it was removed (un-ticked)
+      if(!existing){
+        const li=document.createElement('li');li.className='ti';
+        li.innerHTML=`<input type="checkbox" class="tc" onchange="onTaskCheck(this)"><span class="tt" contenteditable="true">${taskText}</span><button class="task-del" onclick="this.closest('li').remove();scheduleSave()" title="Remove">✕</button>`;
+        nextUl.appendChild(li);
+      }
+    }
+  }
+}
+
+// ===================== WEEK CREATION =====================
+
+// Pre-populate a week page with real data after it's built
+function populateWeek(id, data){
+  // TOC label
+  const lbl=document.getElementById('toc-label-'+id);
+  if(lbl)lbl.textContent=data.label||'';
+
+  // Page title
+  const title=document.querySelector('#page-'+id+' .pg-title');
+  if(title)title.textContent=data.pageTitle||'';
+
+  // Date input
+  const dateInp=document.querySelector('#page-'+id+' .week-date-input');
+  if(dateInp&&data.date)dateInp.value=data.date;
+
+  // Upcoming dates
+  const dl=document.getElementById('dl-'+id);
+  if(dl&&data.dates){
+    dl.innerHTML='';
+    data.dates.forEach(({date,text})=>{
+      const d=document.createElement('div');d.className='di';d.draggable=true;
+      const dateVal=date||new Date().toISOString().slice(0,10);
+      d.innerHTML=`<span class="drag-handle">⠿</span><input type="date" class="date-input" value="${dateVal}" onchange="updateCountdown(this)"><span class="dt" contenteditable="true">${text}</span><span class="countdown-badge"></span><button class="del-btn" onclick="removeDateEverywhere(this)">✕</button>`;
+      dl.appendChild(d);
+      updateCountdown(d.querySelector('.date-input'));
+      attachDragHandlers(d);
+    });
+  }
+
+  // Topic
+  const topic=document.querySelector('#page-'+id+' .topic-input');
+  if(topic&&data.topic)topic.textContent=data.topic;
+  const topicLinkEl=document.getElementById('topic-link-'+id);
+  if(topicLinkEl&&data.topicLink)topicLinkEl.value=data.topicLink;
+
+  // Papers
+  const papersDiv=document.getElementById('papers-'+id);
+  if(papersDiv&&data.papers){
+    papersDiv.innerHTML='';
+    data.papers.forEach(({title,link,notes},i)=>{
+      const uid=`paper-link-${id}-${i}`;
+      const d=document.createElement('div');d.className='paper-card';
+      d.innerHTML=`<div class="paper-t" contenteditable="true">${title}</div><div class="link-row"><input type="text" class="link-input" id="${uid}" value="${link||''}" placeholder="Paste link here (Google Doc, DOI, Scopus...)"><button class="link-open-btn" onclick="openLink('${uid}')">🔗 Open</button></div><div class="paper-n" contenteditable="true">${notes||''}</div>`;
+      papersDiv.appendChild(d);
+    });
+  }
+
+  // Task lists
+  ['tasks','wetlab','waiting','order'].forEach(sec=>{
+    const ul=document.getElementById(sec+'-'+id);
+    if(!ul||!data[sec])return;
+    ul.innerHTML='';
+    data[sec].forEach(t=>{ul.insertAdjacentHTML('beforeend',makeTask(t))});
+  });
+
+  // Completed grids — this week
+  if(data.thisWeek){
+    const grid=document.getElementById('done-this-grid-'+id);
+    if(grid){
+      const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      grid.innerHTML=days.map((d,i)=>{
+        const mkDtItem=t=>`<div class="dt-item"><span class="dt-item-text" contenteditable="true">${t}</span><button class="dt-item-del" onclick="this.parentElement.remove();scheduleSave()" title="Remove">✕</button></div>`;
+        const items=(data.thisWeek[i]||[]).map(mkDtItem).join('');
+        return `<div class="day-col"><div class="day-name">${d}</div><div class="day-tasks" id="this-${d}-${id}">${items||mkDtItem('')}</div><button class="add-dt" onclick="addDayItem('this-${d}-${id}')">+</button></div>`;
+      }).join('');
+    }
+  }
+
+  // Completed grids — last week
+  if(data.lastWeek){
+    const grid=document.getElementById('done-last-grid-'+id);
+    if(grid){
+      const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      grid.innerHTML=days.map((d,i)=>{
+        const mkDtItemL=t=>`<div class="dt-item"><span class="dt-item-text" contenteditable="true">${t}</span><button class="dt-item-del" onclick="this.parentElement.remove();scheduleSave()" title="Remove">✕</button></div>`;
+        const items=(data.lastWeek[i]||[]).map(mkDtItemL).join('');
+        return `<div class="day-col"><div class="day-name">${d}</div><div class="day-tasks" id="last-${d}-${id}">${items||mkDtItemL('')}</div><button class="add-dt" onclick="addDayItem('last-${d}-${id}')">+</button></div>`;
+      }).join('');
+    }
+  }
+
+  // Supervisor notes
+  const supGrid=document.getElementById('super-grid-'+id);
+  if(supGrid&&data.supervisors){
+    supGrid.innerHTML='';
+    data.supervisors.forEach(({name,notes})=>{
+      const d=document.createElement('div');d.className='sup-card';
+      d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="sup-name" contenteditable="true">${name}</div><button onclick="this.closest('.sup-card').remove();scheduleSave()" style="background:none;border:none;cursor:pointer;color:#f9a0b8;font-size:14px;line-height:1;flex-shrink:0" title="Remove supervisor">✕</button></div><div class="sup-notes" contenteditable="true">${notes}</div>`;
+      supGrid.appendChild(d);
+    });
+  }
+
+  // Free notes
+  const fn=document.querySelector('#page-'+id+' .free-notes');
+  if(fn&&data.notes)fn.textContent=data.notes;
+}
+
+function addWeek(){
+  // Find the actual last existing week in the TOC (not weekCount which may be wrong after deletions)
+  const tocItems=[...document.querySelectorAll('#toc-weeks .toc-item')];
+  const prevId=tocItems.length>0?tocItems[tocItems.length-1].id.replace('toc-',''):null;
+
+  // Find next unused week ID
+  weekCount++;
+  while(document.getElementById('page-week'+weekCount))weekCount++;
+  const id='week'+weekCount;
+  const isFirst=tocItems.length===0;
+
+  // Harvest unticked tasks from previous week
+  const carry={tasks:[],wetlab:[],waiting:[],order:[],dates:[]};
+
+  if(prevId){
+    ['tasks','wetlab','waiting','order'].forEach(sec=>{
+      const ul=document.getElementById(sec+'-'+prevId);if(!ul)return;
+      ul.querySelectorAll('li.ti').forEach(li=>{
+        const cb=li.querySelector('.tc');const tt=li.querySelector('.tt');
+        if(cb&&tt&&!cb.checked){const t=tt.innerText.trim();if(t)carry[sec].push(t)}
+      });
+    });
+
+    // Carry forward ALL dates from ANY existing week (user deletes manually)
+    const seenDates=new Set();
+    document.querySelectorAll('.page[id^="page-week"] .dl').forEach(dl=>{
+      dl.querySelectorAll('.di').forEach(di=>{
+        const dateInp=di.querySelector('.date-input');
+        const txt=di.querySelector('.dt');
+        if(!dateInp||!txt)return;
+        const dateVal=dateInp.value;
+        const label=txt.innerText.trim();
+        if(!dateVal||!label)return;
+        const key=dateVal+'|'+label;
+        if(seenDates.has(key))return;
+        seenDates.add(key);
+        carry.dates.push({date:dateVal,text:label});
+      });
+    });
+  }
+
+  addTocEntry(id);
+  buildWeekPage(id,carry,prevId,isFirst);
+
+  // Populate carried-forward dates
+  if(carry.dates&&carry.dates.length>0){
+    const dl=document.getElementById('dl-'+id);
+    if(dl){
+      carry.dates.forEach(({date,text})=>{
+        const d=document.createElement('div');
+        d.className='di';d.draggable=true;
+        d.innerHTML=`<span class="drag-handle">⠿</span><input type="date" class="date-input" value="${date}" onchange="updateCountdown(this)"><span class="dt" contenteditable="true">${text}</span><span class="countdown-badge"></span><button class="del-btn" onclick="removeDateEverywhere(this)">✕</button>`;
+        dl.appendChild(d);
+        updateCountdown(d.querySelector('.date-input'));
+        attachDragHandlers(d);
+      });
+    }
+  }
+
+  showPage(id);
+  syncLastWeekGrid(id);
+  scheduleSave();
+
+  // Auto-focus the TOC label to name it
+  setTimeout(()=>{
+    const lbl=document.getElementById('toc-label-'+id);
+    if(lbl){lbl.contentEditable='true';lbl.focus()}
+  },80);
+}
+
+function addTocEntry(id){
+  const c=document.getElementById('toc-weeks');
+  const d=document.createElement('div');d.className='toc-item';d.id='toc-'+id;
+  d.title='Click to open · Double-click to rename';
+  d.innerHTML=`<span class="toc-dot" style="background:#f48fb1;flex-shrink:0"></span><span class="toc-label" id="toc-label-${id}"></span><button class="toc-del-btn" onclick="event.stopPropagation();deleteWeek('${id}')" title="Delete this week">✕</button>`;
+  c.appendChild(d);
+  const lbl=d.querySelector('.toc-label');
+  lbl.contentEditable='false';
+  d.addEventListener('click',e=>{if(lbl.contentEditable==='true'&&document.activeElement===lbl)return;showPage(id)});
+  d.addEventListener('dblclick',e=>{e.stopPropagation();lbl.contentEditable='true';lbl.focus();const r=document.createRange();r.selectNodeContents(lbl);r.collapse(false);const s=window.getSelection();s.removeAllRanges();s.addRange(r)});
+  lbl.addEventListener('blur',()=>{lbl.contentEditable='false';scheduleSave()});
+  lbl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lbl.blur()}});
+}
+
+function deleteWeek(id){
+  const lbl=document.getElementById('toc-label-'+id);
+  const label=lbl?lbl.textContent.trim():id;
+  const confirmMsg=`Delete "${label||id}"? This cannot be undone — consider using 🤖 AI Backup first.`;
+  if(!confirm(confirmMsg))return;
+
+  // Remove the page
+  const pg=document.getElementById('page-'+id);
+  if(pg)pg.remove();
+  // Remove the TOC entry
+  const toc=document.getElementById('toc-'+id);
+  if(toc)toc.remove();
+  // If we just deleted the page currently being viewed, go to cover
+  if(currentPage===id)showPage('cover');
+  // Re-sync any "Last Week" mirrors that may have referenced this week
+  syncAllVisibleLastWeekGrids();
+  scheduleSave();
+  showToast('🗑️ Week deleted');
+}
+
+// ===================== CUSTOM FOLDERS =====================
+let folderCount=0;
+let folderPageCount=0;
+
+function addFolder(){
+  folderCount++;
+  const fid='folder'+folderCount;
+  const container=document.getElementById('toc-folders');
+  const block=document.createElement('div');
+  block.className='folder-block';
+  block.id='tocfolder-'+fid;
+  block.innerHTML=`
+    <div class="folder-hd" onclick="toggleFolder('${fid}')">
+      <span class="toc-dot" style="background:#64b5f6;flex-shrink:0"></span>
+      <span class="folder-label" id="folder-label-${fid}" contenteditable="false" title="Double-click to rename" ondblclick="event.stopPropagation();editFolderLabel('${fid}')">New Folder</span>
+      <button class="toc-del-btn" onclick="event.stopPropagation();deleteFolder('${fid}')" title="Delete folder">✕</button>
+      <span class="folder-arrow">▾</span>
+    </div>
+    <div class="folder-pages" id="folder-pages-${fid}"></div>
+    <button class="folder-add-page-btn" onclick="addFolderPage('${fid}')">＋ Add Page</button>
+  `;
+  container.appendChild(block);
+  scheduleSave();
+  setTimeout(()=>editFolderLabel(fid),80);
+}
+
+function editFolderLabel(fid){
+  const lbl=document.getElementById('folder-label-'+fid);
+  if(!lbl)return;
+  lbl.contentEditable='true';lbl.focus();
+  const r=document.createRange();r.selectNodeContents(lbl);r.collapse(false);
+  const s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  lbl.onblur=()=>{lbl.contentEditable='false';scheduleSave();lbl.onblur=null};
+  lbl.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lbl.blur()}};
+}
+
+function toggleFolder(fid){
+  const block=document.getElementById('tocfolder-'+fid);
+  if(block)block.classList.toggle('closed');
+}
+
+function deleteFolder(fid){
+  const lbl=document.getElementById('folder-label-'+fid);
+  const name=lbl?lbl.textContent.trim():'this folder';
+  if(!confirm(`Delete folder "${name||fid}" and all pages inside it? This cannot be undone.`))return;
+  // Remove all pages belonging to this folder
+  document.querySelectorAll(`.page[data-folder="${fid}"]`).forEach(p=>p.remove());
+  const block=document.getElementById('tocfolder-'+fid);
+  if(block)block.remove();
+  if(currentPage&&currentPage.startsWith('fpage')){
+    const stillExists=document.getElementById('page-'+currentPage);
+    if(!stillExists)showPage('cover');
+  }
+  scheduleSave();
+  showToast('🗑️ Folder deleted');
+}
+
+function addFolderPage(fid){
+  folderPageCount++;
+  const pid='fpage'+folderPageCount;
+  const pagesContainer=document.getElementById('folder-pages-'+fid);
+  const item=document.createElement('div');
+  item.className='folder-page-item';item.id='tocpage-'+pid;
+  item.innerHTML=`<span style="flex:1" id="fpage-label-${pid}" contenteditable="false" ondblclick="event.stopPropagation();editFolderPageLabel('${pid}')">New Page</span><button class="toc-del-btn" onclick="event.stopPropagation();deleteFolderPage('${pid}')" title="Delete page">✕</button>`;
+  item.addEventListener('click',e=>{
+    const lbl=document.getElementById('fpage-label-'+pid);
+    if(lbl&&lbl.contentEditable==='true'&&document.activeElement===lbl)return;
+    showPage(pid);
+  });
+  pagesContainer.appendChild(item);
+  buildFolderPage(pid, fid);
+  showPage(pid);
+  scheduleSave();
+}
+
+function editFolderPageLabel(pid){
+  const lbl=document.getElementById('fpage-label-'+pid);
+  if(!lbl)return;
+  lbl.contentEditable='true';lbl.focus();
+  const r=document.createRange();r.selectNodeContents(lbl);r.collapse(false);
+  const s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  lbl.onblur=()=>{
+    lbl.contentEditable='false';
+    // Sync page title too
+    const titleEl=document.querySelector(`#page-${pid} .pg-title`);
+    if(titleEl)titleEl.textContent=lbl.textContent;
+    scheduleSave();lbl.onblur=null;
+  };
+  lbl.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lbl.blur()}};
+}
+
+function deleteFolderPage(pid){
+  if(!confirm('Delete this page? This cannot be undone.'))return;
+  const pg=document.getElementById('page-'+pid);if(pg)pg.remove();
+  const toc=document.getElementById('tocpage-'+pid);if(toc)toc.remove();
+  if(currentPage===pid)showPage('cover');
+  scheduleSave();
+  showToast('🗑️ Page deleted');
+}
+
+function buildFolderPage(pid, fid){
+  const area=document.getElementById('main-area');
+  const div=document.createElement('div');
+  div.className='page';div.id='page-'+pid;div.setAttribute('data-folder',fid);
+  div.innerHTML=`
+    <div class="pg-head">
+      <div>
+        <div class="flex-row" style="margin-bottom:3px">
+          <span style="font-size:22px">📄</span>
+          <div class="pg-title" contenteditable="true" oninput="syncFolderPageTitle('${pid}')">New Page</div>
+        </div>
+      </div>
+      <div class="pg-meta"><span class="pg-chip chip-sky">📁 Custom Folder</span></div>
+    </div>
+    <div class="stripe"></div>
+    <div class="freeform-board" id="art-board-${pid}">
+      <div class="art-board-hint">📝 Click "Add Text" or "Add Image" to start building this page — drag to move, corner to resize</div>
+      <div class="art-board-toolbar">
+        <button class="board-tbtn" onclick="addTextToBoard('${pid}')">📝 Add Text</button>
+        <label class="board-tbtn">📁 Add Image<input type="file" accept="image/*" style="display:none" onchange="uploadDirectToBoard(event,'${pid}')"></label>
+        <button class="board-tbtn" onclick="clearBoard('art-board-${pid}')">🗑️ Clear</button>
+      </div>
+    </div>
+    <div id="sections-${pid}"></div>
+    <div class="add-section-row">
+      <button class="add-section-btn" onclick="addSection('${pid}','heading')">📌 Add Heading</button>
+      <button class="add-section-btn" onclick="addSection('${pid}','checklist')">☑️ Add Checklist</button>
+      <button class="add-section-btn" onclick="addSection('${pid}','bullets')">• Add Bullet List</button>
+      <button class="add-section-btn" onclick="addSection('${pid}','text')">📝 Add Text Block</button>
+    </div>
+  `;
+  area.appendChild(div);
+}
+
+// ===================== CUSTOM SECTIONS (folder pages) =====================
+let sectionIdCounter=0;
+
+function addSection(pid, type){
+  const container=document.getElementById('sections-'+pid);
+  if(!container)return;
+  sectionIdCounter++;
+  const sid='sec'+sectionIdCounter+'_'+pid;
+  const sec=document.createElement('div');
+  sec.className='custom-sec';
+  sec.id=sid;
+
+  let bodyHTML='';
+  let icon='📌';
+  let label='Heading';
+
+  if(type==='heading'){
+    icon='📌';label='Heading';
+    bodyHTML=`<div class="custom-heading" contenteditable="true">New Heading</div>`;
+  } else if(type==='checklist'){
+    icon='☑️';label='Checklist';
+    bodyHTML=`<ul class="tl" id="${sid}-list">${makeTask('')}</ul><button class="add-t" onclick="addTask('${sid}-list')">＋ Add Item</button>`;
+  } else if(type==='bullets'){
+    icon='•';label='Bullet List';
+    bodyHTML=`<ul class="custom-bullets" id="${sid}-list">${makeBulletItem('')}</ul><button class="add-t" onclick="addBulletItem('${sid}-list')">＋ Add Bullet</button>`;
+  } else if(type==='text'){
+    icon='📝';label='Text Block';
+    bodyHTML=`<div class="notes-toolbar"><button class="notes-tb-btn" onclick="insertBulletAtCursor('${sid}-txt')">• Bullet</button><button class="notes-tb-btn" onclick="insertCheckboxAtCursor('${sid}-txt')">☑️ Checkbox</button><span class="hl-swatches">${buildHighlightSwatchesHTML()}</span></div><div class="custom-text-block" id="${sid}-txt" contenteditable="true" data-ph="Write freely..."></div>`;
+  }
+
+  sec.innerHTML=`
+    <div class="custom-sec-hd">
+      <span class="custom-sec-hd-icon">${icon}</span>
+      <span contenteditable="true">${label}</span>
+      <button class="custom-sec-del" onclick="this.closest('.custom-sec').remove();scheduleSave()" title="Remove section">✕</button>
+    </div>
+    <div class="custom-sec-bd">${bodyHTML}</div>
+  `;
+  container.appendChild(sec);
+  scheduleSave();
+}
+
+function makeBulletItem(text){
+  return `<li class="custom-bullet-item"><span class="custom-bullet-dot">●</span><span class="custom-bullet-text" contenteditable="true">${text||''}</span><button class="custom-bullet-del" onclick="this.closest('li').remove();scheduleSave()">✕</button></li>`;
+}
+
+function addBulletItem(listId){
+  const ul=document.getElementById(listId);
+  if(!ul)return;
+  const li=document.createElement('li');
+  li.className='custom-bullet-item';
+  li.innerHTML=`<span class="custom-bullet-dot">●</span><span class="custom-bullet-text" contenteditable="true"></span><button class="custom-bullet-del" onclick="this.closest('li').remove();scheduleSave()">✕</button>`;
+  ul.appendChild(li);
+  li.querySelector('.custom-bullet-text').focus();
+  scheduleSave();
+}
+
+// ===================== UNIVERSAL BULLET / CHECKBOX INSERT =====================
+function insertBulletAtCursor(targetId){
+  const el=document.getElementById(targetId);
+  if(!el)return;
+  el.focus();
+  document.execCommand('insertHTML',false,'<br>• ');
+  scheduleSave();
+}
+function insertCheckboxAtCursor(targetId){
+  const el=document.getElementById(targetId);
+  if(!el)return;
+  el.focus();
+  const cbId='ncb'+Date.now();
+  document.execCommand('insertHTML',false,`<br><input type="checkbox" class="note-checkbox" id="${cbId}" onclick="this.nextSibling&&scheduleSave()"> `);
+  scheduleSave();
+}
+
+// ===================== TEXT HIGHLIGHTER (for selected text in notes) =====================
+function buildHighlightSwatchesHTML(){
+  return HIGHLIGHT_COLORS.map(c=>`<button class="hl-swatch" style="background:${c}" onclick="highlightSelection('${c}')" title="Highlight selected text"></button>`).join('')+`<button class="hl-swatch hl-clear" onclick="removeHighlight()" title="Remove highlight">✕</button>`;
+}
+function highlightSelection(color){
+  const sel=window.getSelection();
+  if(!sel||sel.rangeCount===0||sel.isCollapsed){
+    showToast('⚠️ Select some text first, then click a highlight colour');
+    return;
+  }
+  const range=sel.getRangeAt(0);
+  const span=document.createElement('span');
+  span.style.backgroundColor=color;
+  span.style.borderRadius='3px';
+  span.style.padding='1px 2px';
+  try{
+    range.surroundContents(span);
+  }catch(e){
+    // surroundContents fails on partial node selections — fallback to extract+wrap
+    const frag=range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  sel.removeAllRanges();
+  scheduleSave();
+}
+function removeHighlight(){
+  const sel=window.getSelection();
+  if(!sel||sel.rangeCount===0)return;
+  const range=sel.getRangeAt(0);
+  let node=range.commonAncestorContainer;
+  if(node.nodeType===3)node=node.parentElement;
+  const hl=node.closest&&node.closest('span[style*="background-color"]');
+  if(hl){
+    const parent=hl.parentNode;
+    while(hl.firstChild)parent.insertBefore(hl.firstChild,hl);
+    hl.remove();
+    scheduleSave();
+  }
+}
+
+// ===================== GLOBAL FLOATING HIGHLIGHT POPUP =====================
+// Shows a small highlight-colour popup whenever text is selected inside ANY editable area
+function initGlobalHighlightPopup(){
+  const popup=document.getElementById('float-hl-popup');
+  if(!popup)return;
+  popup.innerHTML=HIGHLIGHT_COLORS.map(c=>`<button class="hl-swatch" style="background:${c}" data-color="${c}" title="Highlight"></button>`).join('')
+    +`<button class="hl-swatch hl-clear" title="Remove highlight">✕</button>`;
+  popup.querySelectorAll('.hl-swatch').forEach(btn=>{
+    btn.addEventListener('mousedown',e=>{
+      e.preventDefault(); // keep selection alive through the click
+      const color=btn.getAttribute('data-color');
+      if(color)highlightSelection(color);
+      else removeHighlight();
+      popup.classList.remove('show');
+    });
+  });
+
+  function isInsideEditable(node){
+    while(node){
+      if(node.nodeType===1&&node.getAttribute&&node.getAttribute('contenteditable')==='true')return true;
+      node=node.parentNode;
+    }
+    return false;
+  }
+
+  document.addEventListener('selectionchange',()=>{
+    const sel=window.getSelection();
+    if(!sel||sel.isCollapsed||sel.rangeCount===0){
+      popup.classList.remove('show');
+      return;
+    }
+    const range=sel.getRangeAt(0);
+    const anchor=sel.anchorNode;
+    if(!anchor||!isInsideEditable(anchor)){
+      popup.classList.remove('show');
+      return;
+    }
+    const rect=range.getBoundingClientRect();
+    if(rect.width===0&&rect.height===0){popup.classList.remove('show');return}
+    popup.style.left=Math.max(8,Math.min(window.innerWidth-180,rect.left+rect.width/2-80))+'px';
+    popup.style.top=Math.max(8,rect.top-44)+'px';
+    popup.classList.add('show');
+  });
+
+  // Hide popup if clicking elsewhere (not on the popup itself)
+  document.addEventListener('mousedown',e=>{
+    if(!popup.contains(e.target)){
+      // allow the selectionchange handler to decide on the next tick
+      setTimeout(()=>{
+        const sel=window.getSelection();
+        if(!sel||sel.isCollapsed)popup.classList.remove('show');
+      },0);
+    }
+  });
+}
+
+// Each week inherits dates from the week directly before it only
+function propagateDatesForward(){
+  const allWeekIds=[...document.querySelectorAll('#toc-weeks .toc-item')]
+    .map(item=>item.id.replace('toc-',''))
+    .filter(id=>document.getElementById('dl-'+id));
+
+  let changed=false;
+  for(let i=0;i<allWeekIds.length-1;i++){
+    const srcDl=document.getElementById('dl-'+allWeekIds[i]);
+    const dstDl=document.getElementById('dl-'+allWeekIds[i+1]);
+    if(!srcDl||!dstDl)continue;
+
+    const existing=new Set();
+    dstDl.querySelectorAll('.di').forEach(di=>{
+      const dateInp=di.querySelector('.date-input');
+      const txt=di.querySelector('.dt');
+      if(dateInp&&txt)existing.add(dateInp.value+'|'+txt.innerText.trim());
+    });
+
+    srcDl.querySelectorAll('.di').forEach(di=>{
+      const dateInp=di.querySelector('.date-input');
+      const txt=di.querySelector('.dt');
+      if(!dateInp||!txt)return;
+      const dateVal=dateInp.value;
+      const label=txt.innerText.trim();
+      if(!dateVal||!label)return;
+      const key=dateVal+'|'+label;
+      if(existing.has(key))return;
+      const d=document.createElement('div');
+      d.className='di';d.draggable=true;
+      d.innerHTML=`<span class="drag-handle">⠿</span><input type="date" class="date-input" value="${dateVal}" onchange="updateCountdown(this)"><span class="dt" contenteditable="true">${label}</span><span class="countdown-badge"></span><button class="del-btn" onclick="removeDateEverywhere(this)">✕</button>`;
+      dstDl.appendChild(d);
+      updateCountdown(d.querySelector('.date-input'));
+      attachDragHandlers(d);
+      existing.add(key);
+      changed=true;
+    });
+  }
+  if(changed)scheduleSave();
+}
+
+function removeDateEverywhere(btn){
+  const di=btn.parentElement;
+  const dateInp=di.querySelector('.date-input');
+  const txt=di.querySelector('.dt');
+  if(!dateInp||!txt)return;
+  const key=dateInp.value+'|'+txt.innerText.trim();
+  document.querySelectorAll('.dl').forEach(dl=>{
+    dl.querySelectorAll('.di').forEach(d=>{
+      const inp=d.querySelector('.date-input');
+      const t=d.querySelector('.dt');
+      if(inp&&t&&inp.value+'|'+t.innerText.trim()===key)d.remove();
+    });
+  });
+  scheduleSave();
+}
+
+function syncFolderPageTitle(pid){
+  const lbl=document.getElementById('fpage-label-'+pid);
+  if(titleEl&&lbl)lbl.textContent=titleEl.textContent;
+  scheduleSave();
+}
+
+function makeTask(text){
+  return `<li class="ti"><input type="checkbox" class="tc" onchange="onTaskCheck(this)"><span class="tt" contenteditable="true">${text||''}</span><button class="task-del" onclick="this.closest('li').remove();scheduleSave()" title="Remove">✕</button></li>`;
+}
+
+function buildDayGrid(which,id,empty){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  if(empty){
+    return days.map(d=>`<div class="day-col"><div class="day-name">${d}</div><div class="day-tasks" id="${which}-${d}-${id}"><div class="dt-item"><span class="dt-item-text" contenteditable="true"></span><button class="dt-item-del" onclick="this.parentElement.remove();scheduleSave()" title="Remove">✕</button></div></div><button class="add-dt" onclick="addDayItem('${which}-${d}-${id}')">+</button></div>`).join('');
+  }
+  // Only used for first-ever week prefill
+  const pre=[['Brain Trust meeting','Sequencing review'],['GeoMX figures'],['HFD single cell analysis'],['HFD single cell analysis'],['Sectioning HFD brains','IF staining'],['Day 2 IF staining','qPCR ACSA2+/CD11B+'],['Lipidomics abstract']];
+  return days.map((d,i)=>`<div class="day-col"><div class="day-name">${d}</div><div class="day-tasks" id="${which}-${d}-${id}">${(pre[i]||['']).map(t=>`<div class="dt-item"><span class="dt-item-text" contenteditable="true">${t}</span><button class="dt-item-del" onclick="this.parentElement.remove();scheduleSave()" title="Remove">✕</button></div>`).join('')}</div><button class="add-dt" onclick="addDayItem('${which}-${d}-${id}')">+</button></div>`).join('');
+}
+
+function buildWeekPage(id,carry,prevId,isFirst){
+  const c=carry||{};
+  const mkTasks=(key,defaults)=>{
+    const arr=c[key]||[];
+    if(arr.length>0)return arr.map(t=>makeTask(t)).join('');
+    if(isFirst)return defaults.map(t=>makeTask(t)).join('');
+    return '';
+  };
+
+  const taskItems=mkTasks('tasks',['Submit 2-week HFD mice to histology for embedding','Research & order antibodies for microglial cell sorting — email Gabby & Reiner','Update lab book + do lipidomics homework','Find samples needing top-up sequencing — calculate reads to reach 50k per cell','Start working on HFD data Brian downloaded']);
+  const wetlabItems=mkTasks('wetlab',['Test mini qPCR with ACSA2+ cDNA — find what the problem is','Repeat the overall qPCR','IF slide scanning','Brightfield slide scanning','Section rest of FFPE tissue blocks','Stain other conditions of FFPE HFD tissue blocks','Do GEM-X library prep','Do sequencing top-off math','Go for TC4 induction']);
+  const waitingItems=mkTasks('waiting',['HFD mass-spec results','Immunohistochemistry — do sectioning & test first','iPSC microglia — microglial training with Cortina for thesis','Characterisation of iPSC hypo neurons — plan & run once Cortina back']);
+  const orderItems=mkTasks('order',['dNTPs and random primers / oligoDTs']);
+
+  const thisGrid=buildDayGrid('this',id,true);
+
+  const mkSup=(name,notes)=>`<div class="sup-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="sup-name" contenteditable="true">${name}</div><button onclick="this.closest('.sup-card').remove();scheduleSave()" style="background:none;border:none;cursor:pointer;color:#f9a0b8;font-size:16px;line-height:1;padding:0" title="Remove">✕</button></div><div class="sup-notes" contenteditable="true">${notes}</div></div>`;
+  const supNotes=isFirst?
+    mkSup('Brian','Top-up sequencing to 50k reads/cell. Scrublet OK for doublets — remove clusters &gt;30% AND doublet cells. Re-run QC. Downloaded other HFD data. ICN: use human hypomap.')+
+    mkSup('Giles','Make Gantt chart, send to Giles for accountability. Draft chapter 1 in 1 month.')
+    :mkSup('Brian','')+mkSup('Giles','');
+
+  const topicDefault=isFirst?'Lipidomics / lipid biology':'';
+  const paperDefault=isFirst?`<div class="paper-card"><div class="paper-t" contenteditable="true">Lipids in cell biology: How can we understand them better?</div><div class="link-row"><input type="text" class="link-input" id="paper-link-${id}-0" value="https://www.scopus.com/pages/publications/84902652921" placeholder="Paste link here..."><button class="link-open-btn" onclick="openLink('paper-link-${id}-0')">🔗 Open</button></div><div class="paper-n" contenteditable="true">Key takeaways...</div></div>`:'';
+
+  const area=document.getElementById('main-area');
+  const div=document.createElement('div');div.className='page';div.id='page-'+id;
+  div.innerHTML=`
+  <div class="pg-head">
+    <div>
+      <div class="flex-row" style="margin-bottom:3px">
+        <span style="font-size:22px">🗓️</span>
+        <div class="pg-title" contenteditable="true"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px">
+        <input type="date" class="week-date-input" value="${new Date().toISOString().slice(0,10)}">
+        <span class="pg-chip chip-lav" style="font-size:10px">Pg ${weekCount}</span>
+      </div>
+    </div>
+    <div class="pg-meta">
+      <span class="pg-chip chip-pink">🧠 Neuro PhD</span>
+      <span class="pg-chip chip-mint" style="font-size:10px">Cambridge Uni</span>
+      <div style="display:flex;gap:4px;margin-top:4px">
+        <button class="backup-btn" onclick="snapshotWeekPDF('${id}')" title="Save a print-friendly snapshot of this week">📸 Snapshot</button>
+        <button class="backup-btn" onclick="exportWeekAI('${id}')" title="Save a tiny AI-readable backup of this week">🤖 AI Backup</button>
+      </div>
+    </div>
+  </div>
+  <div class="stripe"></div>
+  <div class="art-board" id="art-board-${id}">
+    <div class="art-board-hint">🎨 Drop art from panel · or click "Add Image" · drag to move · corner to resize</div>
+    <div class="art-board-toolbar">
+      <button class="board-tbtn" onclick="addTextToBoard('${id}')">📝 Add Text</button>
+      <label class="board-tbtn">📁 Add Image<input type="file" accept="image/*" style="display:none" onchange="uploadDirectToBoard(event,'${id}')"></label>
+      <button class="board-tbtn" onclick="clearBoard('art-board-${id}')">🗑️ Clear</button>
+    </div>
+  </div>
+  <div class="sec sec-dates">
+    <div class="sec-hd" onclick="toggleSec(this)">📅 Upcoming Important Dates <span class="sec-arrow">▾</span></div>
+    <div class="sec-bd"><div class="dl" id="dl-${id}"></div><button class="add-t" onclick="addDate('dl-${id}')">＋ Add Date</button></div>
+  </div>
+  <div class="sec sec-edu">
+    <div class="sec-hd" onclick="toggleSec(this)">📚 Education <span class="sec-arrow">▾</span></div>
+    <div class="sec-bd">
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px;font-weight:800;color:var(--lav3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px">🔄 Topic This Week</div>
+        <div class="topic-input" contenteditable="true">${topicDefault}</div>
+        <div class="link-row">
+          <input type="text" class="link-input" id="topic-link-${id}" placeholder="Paste link here (Google Doc, DOI, Scopus...)">
+          <button class="link-open-btn" onclick="openLink('topic-link-${id}')">🔗 Open</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:800;color:var(--lav3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">📄 Paper(s) of the Week</div>
+        <div id="papers-${id}">${paperDefault}</div>
+        <button class="add-paper-btn" onclick="addPaper('papers-${id}')">＋ Add Paper</button>
+      </div>
+    </div>
+  </div>
+  <div class="sec sec-tasks">
+    <div class="sec-hd" onclick="toggleSec(this)">🔄 Tasks This Week <span class="sec-arrow">▾</span></div>
+    <div class="sec-bd">
+      <ul class="tl" id="tasks-${id}">${taskItems}</ul>
+      <button class="add-t" onclick="addTask('tasks-${id}')">＋ Add Task</button>
+      <div class="order-box"><div class="order-title">🛒 Order List</div><ul class="tl" id="order-${id}">${orderItems}</ul><button class="add-t" onclick="addTask('order-${id}')">＋ Add Item</button></div>
+    </div>
+  </div>
+  <div class="sec sec-wetlab">
+    <div class="sec-hd" onclick="toggleSec(this)">🧪 Wet Lab Work <span class="sec-arrow">▾</span></div>
+    <div class="sec-bd">
+      <div style="font-size:11px;font-weight:800;color:var(--mint3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Lab Work To Do</div>
+      <ul class="tl" id="wetlab-${id}">${wetlabItems}</ul>
+      <button class="add-t" onclick="addTask('wetlab-${id}')">＋ Add Lab Task</button>
+    </div>
+  </div>
+  <div class="sec sec-waiting">
+    <div class="sec-hd" onclick="toggleSec(this)">⏳ Data / Results Waiting On <span class="sec-arrow">▾</span></div>
+    <div class="sec-bd"><ul class="tl" id="waiting-${id}">${waitingItems}</ul><button class="add-t" onclick="addTask('waiting-${id}')">＋ Add Waiting Item</button></div>
+  </div>
+  <div class="sec sec-done" data-prev-id="${prevId||''}">
+    <div class="sec-hd" onclick="toggleSec(this)">✅ Completed Tasks <span class="sec-arrow">▾</span></div>
+    <div class="sec-bd">
+      <div class="tab-bar">
+        <div class="tab on" onclick="switchTab(this,'done-this-${id}','tabs-${id}')">This Week</div>
+        <div class="tab" onclick="switchTab(this,'done-last-${id}','tabs-${id}');syncLastWeekGrid('${id}')">Last Week ${prevId?'<span style=\"font-size:9px;opacity:0.6\">🔄 live</span>':''}</div>
+      </div>
+      <div id="tabs-${id}">
+        <div class="tab-panel on" id="done-this-${id}"><div class="day-grid" id="done-this-grid-${id}">${thisGrid}</div></div>
+        <div class="tab-panel" id="done-last-${id}"><div class="day-grid" id="done-last-grid-${id}"><div class="day-col" style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:11px;padding:14px">${prevId?'Loading last week notes...':'(This is your first week — nothing to show yet)'}</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec sec-super">
+    <div class="sec-hd" onclick="toggleSec(this)">👥 Supervisor Meeting Notes <span class="sec-arrow">▾</span></div>
+    <div class="sec-bd"><div class="super-grid" id="super-grid-${id}">${supNotes}</div><button class="add-t" style="margin-top:8px" onclick="addSupervisor('super-grid-${id}')">＋ Add Supervisor</button></div>
+  </div>
+  <div class="sec sec-notes">
+    <div class="sec-hd" onclick="toggleSec(this)">📝 Notes & Ideas <span class="sec-arrow">▾</span></div>
+    <div class="sec-bd">
+      <div class="notes-toolbar">
+        <button class="notes-tb-btn" onclick="insertBulletAtCursor('${id}-notes')">• Bullet</button>
+        <button class="notes-tb-btn" onclick="insertCheckboxAtCursor('${id}-notes')">☑️ Checkbox</button>
+        <span class="hl-swatches">${buildHighlightSwatchesHTML()}</span>
+      </div>
+      <div class="free-notes" id="${id}-notes" contenteditable="true"></div>
+    </div>
+  </div>
+  <div class="emoji-deco">🧠 🔬 🧪 ✨ 🫀</div><div style="height:40px"></div>`;
+
+  area.appendChild(div);
+
+  // Add default image if set
+  if(defaultImageDataURL){
+    const board=document.getElementById('art-board-'+id);
+    if(board){const i=new Image();i.onload=()=>{const sc=Math.min(300/i.width,170/i.height,1);addBoardItem(board,defaultImageDataURL,10,10,Math.round(i.width*sc),Math.round(i.height*sc))};i.src=defaultImageDataURL}
+  }
+
+  // Board deselect on background click
+  const board=document.getElementById('art-board-'+id);
+  if(board)board.addEventListener('mousedown',e=>{if(e.target===board||e.target.classList.contains('art-board-hint'))document.querySelectorAll('.board-item').forEach(i=>i.classList.remove('selected'))});
+}
+
+// Build the AI-readable text block for one week (used by both single + all-weeks export)
+function buildWeekAIText(id){
+  const page=document.getElementById('page-'+id);
+  if(!page)return '';
+  const get=(sel)=>{const el=page.querySelector(sel);return el?el.innerText.trim():''};
+  const getTasks=(listId)=>{
+    const ul=page.querySelector('#'+listId);
+    if(!ul)return [];
+    return [...ul.querySelectorAll('li.ti')].map(li=>{
+      const cb=li.querySelector('.tc');
+      const txt=li.querySelector('.tt');
+      const t=txt?txt.innerText.trim():'';
+      return t?(cb&&cb.checked?'[x] ':'[ ] ')+t:null;
+    }).filter(Boolean);
+  };
+  const getDayGrid=(prefix)=>{
+    const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    return days.map(d=>{
+      const container=page.querySelector(`#${prefix}-${d}-${id}`);
+      if(!container)return `${d}: `;
+      const items=[...container.querySelectorAll('.dt-item-text')].map(i=>i.innerText.trim()).filter(Boolean);
+      return `${d}: ${items.join('; ')||'(nothing logged)'}`;
+    }).join('\n');
+  };
+  const weekTitle=get('.pg-title')||id;
+  const weekDateInput=page.querySelector('.week-date-input');
+  const weekDate=weekDateInput?weekDateInput.value:'';
+  const dateRows=[...page.querySelectorAll('.di')].map(di=>{
+    const dInp=di.querySelector('.date-input');
+    const txt=di.querySelector('.dt');
+    return `- ${dInp?dInp.value:'?'}: ${txt?txt.innerText.trim():''}`;
+  }).filter(r=>r.length>6);
+  const topic=get('.topic-input');
+  const topicLink=page.querySelector('.link-input[id^="topic-link"]');
+  const topicLinkVal=topicLink?topicLink.value:'';
+  const papers=[...page.querySelectorAll('.paper-card')].map(card=>{
+    const t=card.querySelector('.paper-t');const l=card.querySelector('.link-input');const n=card.querySelector('.paper-n');
+    return `- ${t?t.innerText.trim():''}${l&&l.value?' ('+l.value+')':''}${n&&n.innerText.trim()?': '+n.innerText.trim():''}`;
+  }).filter(p=>p.length>3);
+  const supervisors=[...page.querySelectorAll('.sup-card')].map(card=>{
+    const n=card.querySelector('.sup-name');const notes=card.querySelector('.sup-notes');
+    return `${n?n.innerText.trim():'?'}: ${notes?notes.innerText.trim():''}`;
+  });
+  const freeNotes=get('.free-notes');
+
+  return `--------------------------------------------------
+WEEK TITLE: ${weekTitle}
+WEEK DATE: ${weekDate}
+
+UPCOMING IMPORTANT DATES:
+${dateRows.length?dateRows.join('\n'):'(none)'}
+
+EDUCATION:
+Topic this week: ${topic||'(none)'}
+Notes link: ${topicLinkVal||'(none)'}
+Papers of the week:
+${papers.length?papers.join('\n'):'(none)'}
+
+TASKS THIS WEEK:
+${getTasks('tasks-'+id).join('\n')||'(none)'}
+
+ORDER LIST:
+${getTasks('order-'+id).join('\n')||'(none)'}
+
+WET LAB WORK:
+${getTasks('wetlab-'+id).join('\n')||'(none)'}
+
+DATA / RESULTS WAITING ON:
+${getTasks('waiting-'+id).join('\n')||'(none)'}
+
+COMPLETED TASKS — THIS WEEK (day by day):
+${getDayGrid('this')}
+
+COMPLETED TASKS — LAST WEEK (day by day):
+${getDayGrid('last')}
+
+SUPERVISOR MEETING NOTES:
+${supervisors.length?supervisors.join('\n'):'(none)'}
+
+FREE NOTES:
+${freeNotes||'(none)'}
+`;
+}
+
+function exportAllWeeksAI(){
+  const weekPages=[...document.querySelectorAll('.page[id^="page-week"]')];
+  if(weekPages.length===0){showToast('⚠️ No weeks to back up yet');return}
+  const blocks=weekPages.map(p=>buildWeekAIText(p.id.replace('page-','')));
+  const text=`NEURO PHD WEEKLY PLANNER — FULL AI-READABLE BACKUP
+====================================================
+Total weeks: ${weekPages.length}
+Exported: ${new Date().toISOString()}
+====================================================
+
+${blocks.join('\n')}
+====================================================
+[Note for Claude: this file contains every week from a neuroscience
+PhD lab notebook planner, oldest first. If asked to repopulate or
+rebuild the planner, use these sections directly — each task line
+starting [x] is completed, [ ] is not done yet.]
+`;
+  const blob=new Blob([text],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`planner_full_backup_${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('🤖 Full planner backup downloaded — '+weekPages.length+' week(s)!');
+}
+
+// ===================== BACKUP: AI-READABLE TEXT EXPORT (single week) =====================
+function exportWeekAI(id){
+  const page=document.getElementById('page-'+id);
+  if(!page){showToast('⚠️ Could not find this week');return}
+
+  const weekTitleEl=page.querySelector('.pg-title');
+  const weekTitle=weekTitleEl?weekTitleEl.innerText.trim():id;
+
+  const text=`NEURO PHD WEEKLY PLANNER — AI-READABLE BACKUP (single week)
+==================================================
+EXPORTED: ${new Date().toISOString()}
+==================================================
+
+${buildWeekAIText(id)}
+==================================================
+[Note for Claude: this is a structured backup of one week from a
+neuroscience PhD lab notebook. If asked to repopulate or rebuild
+this week in the planner, use the section above directly — each
+task line starting [x] is completed, [ ] is not done yet.]
+`;
+
+  const blob=new Blob([text],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const safeTitle=(weekTitle||id).replace(/[^a-z0-9]+/gi,'_').toLowerCase();
+  a.download=`planner_backup_${safeTitle}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('🤖 AI-readable backup downloaded!');
+}
+
+// ===================== BACKUP: PRINTABLE SNAPSHOT =====================
+function snapshotWeekPDF(id){
+  const page=document.getElementById(id.startsWith('page-')?id:'page-'+id);
+  if(!page){showToast('⚠️ Could not find this week');return}
+
+  // Bake current input values so they show correctly in the snapshot
+  page.querySelectorAll('input.link-input, input.date-input, input.week-date-input').forEach(i=>i.setAttribute('value', i.value));
+  page.querySelectorAll('.tc').forEach(c=>{c.checked?c.setAttribute('checked','checked'):c.removeAttribute('checked')});
+
+  const styleTag = document.querySelector('style').outerHTML;
+  const fontLink = document.querySelector('link').outerHTML;
+  const weekTitleEl = page.querySelector('.pg-title');
+  const titleText = weekTitleEl ? weekTitleEl.innerText.trim() : 'Weekly Planner Snapshot';
+
+  const printHTML = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>${titleText} — Snapshot</title>
+${fontLink}
+${styleTag}
+<style>
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+  body{background:#fff;padding:20px;height:auto}
+  .page{display:block!important;padding:0;max-width:900px;margin:0 auto}
+  .art-board-toolbar,.backup-btn,.del-btn,.task-del,.delete-handle,.resize-handle,.add-t,.add-dt,.add-paper-btn,.toc-add-btn{display:none!important}
+  .sec.closed .sec-bd{display:block!important}
+  .sec-arrow{display:none!important}
+  input{pointer-events:none}
+  .di{cursor:default!important}
+  .drag-handle{display:none!important}
+  .sec{break-inside:avoid}
+  @media print{
+    body{padding:0}
+    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+  }
+</style>
+</head><body>
+<div class="page show">${page.innerHTML}</div>
+<script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script>
+</body></html>`;
+
+  const blob=new Blob([printHTML],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const w=window.open(url,'_blank');
+  if(!w){showToast('⚠️ Please allow popups to create the snapshot');return}
+  showToast('📸 In the print window, set Printer to "Save as PDF" then click Save!');
+}
+function openLink(elId){
+  const el=document.getElementById(elId);if(!el)return;
+  let url=(el.value!==undefined?el.value:el.innerText).trim();
+  if(!url){showToast('⚠️ Paste a link first');return}
+  if(!url.startsWith('http'))url='https://'+url;
+  window.open(url,'_blank','noopener');
+}
+function switchTab(el,pid,cid){document.getElementById(cid).querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));document.getElementById(pid).classList.add('on');el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
+
+// Live-sync "Last Week" grid by reading directly from previous week's "This Week" grid
+function syncLastWeekGrid(id){
+  const pg=document.getElementById('page-'+id);
+  if(!pg)return;
+  const doneSection=pg.querySelector('.sec-done');
+  if(!doneSection)return;
+  const prevId=doneSection.getAttribute('data-prev-id');
+  const targetGrid=document.getElementById('done-last-grid-'+id);
+  if(!targetGrid)return;
+
+  if(!prevId){
+    targetGrid.innerHTML='<div class="day-col" style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:11px;padding:14px">(This is your first week — nothing to show yet)</div>';
+    return;
+  }
+  const sourceGrid=document.getElementById('done-this-grid-'+prevId);
+  if(!sourceGrid){
+    targetGrid.innerHTML='<div class="day-col" style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:11px;padding:14px">(Previous week not found)</div>';
+    return;
+  }
+  // Live mirror: copy current content from previous week's "This Week" grid
+  targetGrid.innerHTML=sourceGrid.innerHTML;
+  // Make mirrored items read-only and hide delete buttons
+  targetGrid.querySelectorAll('.dt-item-text').forEach(el=>{el.contentEditable='false';el.style.cursor='default'});
+  targetGrid.querySelectorAll('.dt-item-del, .add-dt').forEach(btn=>btn.remove());
+}
+
+// Sync every currently-visible "Last Week" grid (call after any "This Week" edit)
+function syncAllVisibleLastWeekGrids(){
+  document.querySelectorAll('.page[id^="page-week"]').forEach(pg=>{
+    const id=pg.id.replace('page-','');
+    const panel=document.getElementById('done-last-'+id);
+    if(panel&&panel.classList.contains('on')){
+      syncLastWeekGrid(id);
+    }
+  });
+}
+function addTask(lid){
+  const ul=document.getElementById(lid);if(!ul)return;
+  const li=document.createElement('li');li.className='ti';
+  li.innerHTML='<input type="checkbox" class="tc" onchange="onTaskCheck(this)"><span class="tt" contenteditable="true"></span><button class="task-del" onclick="this.closest(\'li\').remove();scheduleSave()" title="Remove">✕</button>';
+  ul.appendChild(li);li.querySelector('.tt').focus();scheduleSave();
+}
+function addDate(lid){
+  const c=document.getElementById(lid);
+  const d=document.createElement('div');
+  d.className='di';d.draggable=true;
+  const todayStr=new Date().toISOString().slice(0,10);
+  d.innerHTML=`<span class="drag-handle">⠿</span><input type="date" class="date-input" value="${todayStr}" onchange="updateCountdown(this)"><span class="dt" contenteditable="true">Event name</span><span class="countdown-badge"></span><button class="del-btn" onclick="removeDateEverywhere(this)">✕</button>`;
+  c.appendChild(d);
+  updateCountdown(d.querySelector('.date-input'));
+  attachDragHandlers(d);
+  d.querySelector('.dt').focus();
+  scheduleSave();
+  // Propagate this new date to all other weeks
+  setTimeout(propagateDatesForward, 200);
+}
+
+function updateCountdown(input){
+  const badge=input.closest('.di').querySelector('.countdown-badge');
+  if(!badge||!input.value){if(badge)badge.textContent='';return}
+  const today=new Date();today.setHours(0,0,0,0);
+  const target=new Date(input.value+'T00:00:00');
+  const days=Math.round((target-today)/(1000*60*60*24));
+  badge.className='countdown-badge';
+  if(days<0){badge.textContent='Past';badge.classList.add('countdown-past')}
+  else if(days===0){badge.textContent='Today!';badge.classList.add('countdown-soon')}
+  else if(days===1){badge.textContent='Tomorrow';badge.classList.add('countdown-soon')}
+  else if(days<=7){badge.textContent=days+' days';badge.classList.add('countdown-soon')}
+  else if(days<=30){badge.textContent=days+' days';badge.classList.add('countdown-mid')}
+  else{badge.textContent=days+' days';badge.classList.add('countdown-far')}
+  scheduleSave();
+}
+
+function refreshAllCountdowns(){
+  document.querySelectorAll('.date-input').forEach(updateCountdown);
+}
+
+// Drag-to-reorder for date items
+function attachDragHandlers(item){
+  item.addEventListener('dragstart',e=>{item.classList.add('dragging');e.dataTransfer.effectAllowed='move'});
+  item.addEventListener('dragend',()=>{item.classList.remove('dragging');scheduleSave()});
+  item.addEventListener('dragover',e=>{
+    e.preventDefault();
+    const dragging=item.parentElement.querySelector('.dragging');
+    if(!dragging||dragging===item)return;
+    const rect=item.getBoundingClientRect();
+    const before=(e.clientY-rect.top)<rect.height/2;
+    item.parentElement.insertBefore(dragging,before?item:item.nextSibling);
+  });
+}
+function addPaper(cid){
+  const c=document.getElementById(cid);
+  const uid='paper-link-'+Date.now();
+  const d=document.createElement('div');d.className='paper-card';
+  d.innerHTML=`<div class="paper-t" contenteditable="true">Paper title...</div><div class="link-row"><input type="text" class="link-input" id="${uid}" placeholder="Paste link here..."><button class="link-open-btn" onclick="openLink('${uid}')">🔗 Open</button></div><div class="paper-n" contenteditable="true">Key takeaways...</div>`;
+  c.appendChild(d);d.querySelector('.paper-t').focus();
+}
+function addSupervisor(gid){const g=document.getElementById(gid);const d=document.createElement('div');d.className='sup-card';d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="sup-name" contenteditable="true">Supervisor</div><button onclick="this.closest(\'.sup-card\').remove();scheduleSave()" style="background:none;border:none;cursor:pointer;color:#f9a0b8;font-size:16px;line-height:1;padding:0" title="Remove">✕</button></div><div class="sup-notes" contenteditable="true">Notes...</div>';g.appendChild(d)}
+function addDayItem(cid){
+  const c=document.getElementById(cid);if(!c)return;
+  const d=document.createElement('div');d.className='dt-item';
+  d.innerHTML='<span class="dt-item-text" contenteditable="true"></span><button class="dt-item-del" onclick="this.parentElement.remove();scheduleSave()" title="Remove">✕</button>';
+  c.appendChild(d);
+  d.querySelector('.dt-item-text').focus();
+  if(cid.startsWith('this-'))syncAllVisibleLastWeekGrids();
+}
+
+document.addEventListener('input',e=>{
+  scheduleSave();
+  // If editing a "this week" day-grid item, live-sync any visible "last week" mirror
+  if(e.target.classList&&e.target.classList.contains('dt-item')&&e.target.closest('.day-tasks')){
+    const container=e.target.closest('.day-tasks');
+    if(container&&container.id&&container.id.startsWith('this-')){
+      syncAllVisibleLastWeekGrids();
+    }
+  }
+});
+document.addEventListener('change',scheduleSave);
+
+// ===================== INIT =====================
+initArtPanel();
+initGlobalHighlightPopup();
+
+// ===================== HISTORICAL DATA =====================
+const WEEK1_DATA = {
+  label: '08 Jun 2025',
+  date: '2025-06-08',
+  topic: 'Lipidomics / lipid biology',
+  topicLink: '',
+  papers: [{title:'Lipids in cell biology: How can we understand them better?',link:'',notes:''}],
+  dates: [],
+  tasks: [
+    'Update bioinformatics sheet with new tidied scripts',
+    'Submit 2-week HFD mice to histology for embedding',
+    'Research and order antibodies for microglial cell sorting — email Gabby & Reiner',
+    'Update lab book',
+    'Write up meeting notes with Lipidomics team',
+    'Do lipidomics homework',
+    'Claim off department grant',
+    'Write up library pooling/submission in lab notebook',
+    'Register for LIPID MAPS Training School 2026',
+    'Email Chris to ask for help with IF slide scanning',
+    'Find out which samples need top-up sequencing — calculate reads needed to reach 50k per cell',
+    'Ask Cortina for protocol for neurons vs iPSCs qPCR',
+    'Start working on HFD data Brian downloaded from the other paper',
+    'Finish new lipidomics-centred abstract about your project',
+  ],
+  order: ['dNTPs and random primers / oligoDTs if cDNA conversion needs repeating'],
+  wetlab: [],
+  waiting: [
+    'HFD mass-spec',
+    'Immunohistochemistry — do sectioning and a test',
+    'iPSC microglia — Giles said still do microglial training with Cortina to write about in thesis',
+    'Characterisation of iPSC hypo neurons — arrived, need to plan and run, wait until Cortina back',
+  ],
+  lastWeek: [
+    ['Brain Trust meeting','Updated 10x inventory','Made presentation for lab meeting'],
+    ['Nuclei isolation for final LFD sample + another HFD sample','Attempted to align SLX-27350','Wrote up process in lab book'],
+    ['GEM-X for the above'],
+    ['If ACSA2+ beads arrived — process 3 hypothalami for whole cell isolation, freeze in 10k/20k/50k/100k increments for MS'],
+    ['Slicing for HFD/LFD4','Gave 30k ACSA2, CD11B and DD to Richard','Re-ran bioanalyser','Met with Giles'],
+    ['Started work on GeoMX chapter'],
+    [],
+  ],
+  thisWeek: [
+    ['Brain Trust meeting','Started work on sequencing data that came back and was aligned'],
+    ['Made GeoMX figures','knkjnkj'],
+    ['HFD single cell analysis'],
+    ['HFD single cell analysis'],
+    ['Sectioning HFD brains','IF staining HFD brains'],
+    ['Day 2 IF staining','qPCR of ACSA2+ and CD11B+ cells'],
+    [],
+  ],
+  supervisors: [
+    {name:'Brian', notes:'Top-up sequencing to 50k reads/cell for those under. Scrublet OK for doublets — remove clusters >30% AND all doublet cells. Re-run all QC. Downloaded other HFD data. ICN poster: use human hypomap already out.'},
+    {name:'Giles', notes:'For writing plan: write intro last, start writing parts you can — chapter 1, methods and computational chapters.'},
+  ],
+};
+
+const WEEK2_DATA = {
+  label: '15 Jun 2025',
+  date: '2025-06-15',
+  topic: 'Lipidomics / lipid biology',
+  topicLink: '',
+  papers: [{title:'Lipids in cell biology: How can we understand them better?',link:'',notes:''}],
+  dates: [
+    {date:'2025-07-26', text:'ICN Conference 🌸'},
+    {date:'2026-01-31', text:'Thesis submission'},
+    {date:'2025-07-16', text:'First chapter draft'},
+  ],
+  tasks: [
+    'Submit 2-week HFD mice to histology for embedding',
+    'Research and order antibodies for microglial cell sorting — email Gabby & Reiner',
+    'Update lab book',
+    'Do lipidomics homework',
+    'Find out which samples need top-up sequencing — calculate reads needed to reach 50k per cell',
+    'Start working on HFD data Brian downloaded from the other paper',
+  ],
+  order: ['dNTPs and random primers / oligoDTs if cDNA conversion needs repeating'],
+  wetlab: [
+    'Test mini qPCR with ACSA2+ cDNA to see what the problem is',
+    'Repeat the overall qPCR',
+    'IF slide scanning',
+    'Brightfield slide scanning',
+    'Stain other conditions of FFPE HFD tissue blocks',
+    'Do GEM-X library prep',
+    'Do sequencing top-off math',
+    'Go for TC4 induction',
+  ],
+  waiting: [
+    'HFD mass-spec',
+    'Immunohistochemistry — do sectioning and a test',
+    'iPSC microglia — Giles said still do microglial training with Cortina to write about in thesis',
+    'Characterisation of iPSC hypo neurons — arrived, need to plan and run, wait until Cortina back',
+  ],
+  lastWeek: [
+    ['Brain Trust meeting','Started work on sequencing data that came back and was aligned'],
+    ['Made GeoMX figures'],
+    ['HFD single cell analysis'],
+    ['HFD single cell analysis'],
+    ['Sectioning HFD brains','IF staining HFD brains'],
+    ['Day 2 IF staining','qPCR of ACSA2+ and CD11B+ cells'],
+    ['Wrote lipidomics conference abstract'],
+  ],
+  thisWeek: [
+    ['Brain Trust meeting','Sectioned remaining HFD/LFD FFPE blocks'],
+    ['Meeting Giles','TC4 induction','GeoMX work','Careers event'],
+    ['Mini test qPCR','1-4 imaging with Chris'],
+    ['Focus'],
+    [],
+    [],
+    [],
+  ],
+  supervisors: [
+    {name:'Brian', notes:'Top-up sequencing to 50k reads/cell for those under. Scrublet OK for doublets — remove clusters >30% AND all doublet cells. Re-run all QC. Downloaded other HFD data. ICN poster: use human hypomap already out.'},
+    {name:'Giles', notes:'Make Gantt chart, send to Giles to hold self and him accountable. Said will send draft of chapter 1 in 1 month.'},
+  ],
+};
+
+const WEEK3_DATA = {
+  label: 'week3',
+  date: '2025-06-22',
+  topic: '',
+  topicLink: '',
+  papers: [],
+  dates: [
+    {date:'2025-07-26', text:'ICN Conference 🌸'},
+    {date:'2026-01-31', text:'Thesis submission'},
+    {date:'2025-07-16', text:'First chapter draft'},
+  ],
+  tasks: [
+    'Research and order antibodies for microglial cell sorting — email Gabby & Reiner',
+    'Update lab book',
+    'Do lipidomics homework',
+    'Find out which samples need top-up sequencing — calculate reads needed to reach 50k per cell',
+    'Start working on HFD data Brian downloaded from the other paper',
+    'Submit 2-week HFD mice to histology for embedding',
+  ],
+  order: ['dNTPs and random primers / oligoDTs if cDNA conversion needs repeating'],
+  wetlab: [
+    'Test mini qPCR with ACSA2+ cDNA to see what the problem is',
+    'Repeat the overall qPCR',
+    'IF slide scanning',
+    'Brightfield slide scanning',
+    'Stain other conditions of FFPE HFD tissue blocks',
+    'Do GEM-X library prep',
+    'Do sequencing top-off math',
+    'Go for TC4 induction',
+  ],
+  waiting: [
+    'HFD mass-spec',
+    'Immunohistochemistry — do sectioning and a test',
+    'iPSC microglia — Giles said still do microglial training with Cortina to write about in thesis',
+    'Characterisation of iPSC hypo neurons — arrived, need to plan and run, wait until Cortina back',
+  ],
+  lastWeek: [[],[],[],[],[],[],[]],
+  thisWeek: [['1'],[],[],[],[],[],[]],
+  supervisors: [{name:'Brian',notes:''},{name:'Giles',notes:''}],
+};
+
+const WEEK4_DATA = {
+  label: 'week4',
+  date: '2025-06-29',
+  topic: '',
+  topicLink: '',
+  papers: [],
+  dates: [
+    {date:'2025-07-26', text:'ICN Conference 🌸'},
+    {date:'2026-01-31', text:'Thesis submission'},
+    {date:'2025-07-16', text:'First chapter draft'},
+  ],
+  tasks: [
+    'Research and order antibodies for microglial cell sorting — email Gabby & Reiner',
+    'Update lab book',
+    'Do lipidomics homework',
+    'Find out which samples need top-up sequencing — calculate reads needed to reach 50k per cell',
+    'Start working on HFD data Brian downloaded from the other paper',
+    'Submit 2-week HFD mice to histology for embedding',
+  ],
+  order: ['dNTPs and random primers / oligoDTs if cDNA conversion needs repeating'],
+  wetlab: [
+    'Test mini qPCR with ACSA2+ cDNA to see what the problem is',
+    'Repeat the overall qPCR',
+    'IF slide scanning',
+    'Brightfield slide scanning',
+    'Stain other conditions of FFPE HFD tissue blocks',
+    'Do GEM-X library prep',
+    'Do sequencing top-off math',
+    'Go for TC4 induction',
+  ],
+  waiting: [
+    'Immunohistochemistry — do sectioning and a test',
+    'iPSC microglia — Giles said still do microglial training with Cortina to write about in thesis',
+    'Characterisation of iPSC hypo neurons — arrived, need to plan and run, wait until Cortina back',
+    'HFD mass-spec',
+  ],
+  lastWeek: [[],[],[],[],[],[],[]],
+  thisWeek: [['nnn','jnkjnkj'],[],[],[],[],[],[]],
+  supervisors: [{name:'Brian',notes:''},{name:'Giles',notes:''}],
+};
+
+const WEEK5_DATA = {
+  label: 'week5',
+  date: '2025-07-06',
+  topic: '',
+  topicLink: '',
+  papers: [],
+  dates: [
+    {date:'2025-07-26', text:'ICN Conference 🌸'},
+    {date:'2026-01-31', text:'Thesis submission'},
+    {date:'2025-07-16', text:'First chapter draft'},
+  ],
+  tasks: [
+    'Research and order antibodies for microglial cell sorting — email Gabby & Reiner',
+    'Update lab book',
+    'Do lipidomics homework',
+    'Find out which samples need top-up sequencing — calculate reads needed to reach 50k per cell',
+    'Start working on HFD data Brian downloaded from the other paper',
+    'Submit 2-week HFD mice to histology for embedding',
+  ],
+  order: ['dNTPs and random primers / oligoDTs if cDNA conversion needs repeating'],
+  wetlab: [
+    'Test mini qPCR with ACSA2+ cDNA to see what the problem is',
+    'Repeat the overall qPCR',
+    'IF slide scanning',
+    'Brightfield slide scanning',
+    'Stain other conditions of FFPE HFD tissue blocks',
+    'Do GEM-X library prep',
+    'Do sequencing top-off math',
+    'Go for TC4 induction',
+  ],
+  waiting: [
+    'Immunohistochemistry — do sectioning and a test',
+    'iPSC microglia — Giles said still do microglial training with Cortina to write about in thesis',
+    'Characterisation of iPSC hypo neurons — arrived, need to plan and run, wait until Cortina back',
+    'HFD mass-spec',
+  ],
+  lastWeek: [[],[],[],[],[],[],[]],
+  thisWeek: [['hi'],['hu'],[],[],[],[],[]],
+  supervisors: [{name:'Brian',notes:''},{name:'Giles',notes:''}],
+};
+
+const WEEK6_DATA = {
+  label: 'week6',
+  date: '2025-07-13',
+  topic: '',
+  topicLink: '',
+  papers: [],
+  dates: [
+    {date:'2025-07-26', text:'ICN Conference 🌸'},
+    {date:'2026-01-31', text:'Thesis submission'},
+    {date:'2025-07-16', text:'First chapter draft'},
+  ],
+  tasks: [
+    'Research and order antibodies for microglial cell sorting — email Gabby & Reiner',
+    'Update lab book',
+    'Do lipidomics homework',
+    'Find out which samples need top-up sequencing — calculate reads needed to reach 50k per cell',
+    'Start working on HFD data Brian downloaded from the other paper',
+    'Submit 2-week HFD mice to histology for embedding',
+  ],
+  order: ['dNTPs and random primers / oligoDTs if cDNA conversion needs repeating'],
+  wetlab: [
+    'Test mini qPCR with ACSA2+ cDNA to see what the problem is',
+    'Repeat the overall qPCR',
+    'IF slide scanning',
+    'Brightfield slide scanning',
+    'Stain other conditions of FFPE HFD tissue blocks',
+    'Do GEM-X library prep',
+    'Do sequencing top-off math',
+    'Go for TC4 induction',
+  ],
+  waiting: [
+    'Immunohistochemistry — do sectioning and a test',
+    'iPSC microglia — Giles said still do microglial training with Cortina to write about in thesis',
+    'Characterisation of iPSC hypo neurons — arrived, need to plan and run, wait until Cortina back',
+    'HFD mass-spec',
+  ],
+  lastWeek: [[],[],[],[],[],[],[]],
+  thisWeek: [[],[],[],[],[],[],[]],
+  supervisors: [{name:'Brian',notes:''},{name:'Giles',notes:''}],
+};
+
+window.addEventListener('load',()=>{
+  try{
+    const saved=localStorage.getItem(SAVE_KEY);
+    if(saved){
+      restoreState(JSON.parse(saved));
+      showToast('✅ Session restored!');
+      return;
+    }
+  }catch(e){console.warn('Restore failed',e)}
+
+  // First load — build all 6 weeks from backup data
+  const allWeeks=[
+    {id:'week1',data:WEEK1_DATA,prev:null},
+    {id:'week2',data:WEEK2_DATA,prev:'week1'},
+    {id:'week3',data:WEEK3_DATA,prev:'week2'},
+    {id:'week4',data:WEEK4_DATA,prev:'week3'},
+    {id:'week5',data:WEEK5_DATA,prev:'week4'},
+    {id:'week6',data:WEEK6_DATA,prev:'week5'},
+  ];
+
+  allWeeks.forEach(({id,data,prev},i)=>{
+    weekCount=i+1;
+    addTocEntry(id);
+    buildWeekPage(id,{},prev,i===0);
+    const delay=50+(i*60);
+    setTimeout(()=>{
+      populateWeek(id,data);
+      // Populate dates
+      const dl=document.getElementById('dl-'+id);
+      if(dl&&data.dates&&data.dates.length>0){
+        dl.innerHTML='';
+        data.dates.forEach(({date,text})=>{
+          const d=document.createElement('div');d.className='di';d.draggable=true;
+          d.innerHTML=`<span class="drag-handle">⠿</span><input type="date" class="date-input" value="${date}" onchange="updateCountdown(this)"><span class="dt" contenteditable="true">${text}</span><span class="countdown-badge"></span><button class="del-btn" onclick="removeDateEverywhere(this)">✕</button>`;
+          dl.appendChild(d);
+          updateCountdown(d.querySelector('.date-input'));
+          attachDragHandlers(d);
+        });
+      }
+      if(i>0)syncLastWeekGrid(id);
+    },delay);
+  });
+
+  showPage('week6');
+  setTimeout(()=>{scheduleSave();},500);
+});
+</script>
+</body>
+</html>
